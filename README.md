@@ -83,11 +83,42 @@ El sistema opera como un **entorno cerrado de uso interno** (sin portal público
 
 ```text
 ProyectoUnidad2_Grupo4/
-├── docs/                      # Documentación normativa del proyecto
-│   ├── acta-inicio/           # Acta de Inicio y Autorización (ISO/IEC/IEEE 12207)
-│   ├── srs/                   # Especificación de Requisitos de Software (ISO/IEC/IEEE 29148)
-│   └── entrevistas/           # Evidencias y registro de elicitación con el cliente
-├── design/                    # Prototipos de interfaz y diagramas (Figma / UML)
-├── src/                       # Código fuente (a implementar en Incrementos I1 e I2)
-├── docker/                    # Configuración de contenedores y volúmenes (próximas fases)
-└── README.md                  # Documentación principal del repositorio
+├── Docs/
+│   ├── Acta_Inicio/
+│   │   └── Grupo4_Acta_Inicio.pdf      # Acta de Inicio y Autorización (ACT-INM-001)
+│   ├── SRS/
+│   │   └── Grupo4_SRS.pdf              # Especificación de Requisitos de Software
+│   ├── DAS/
+│   │   ├── Grupo4_DAS.pdf              # Documento de Análisis del Sistema
+│   │   └── modelos/                    # Fuentes .drawio y .png del DAS
+│   │       ├── contexto/               # DAS-01
+│   │       ├── actividades/            # DA-01 a DA-03
+│   │       ├── casos_uso/              # UC-01 a UC-15
+│   │       └── conceptual/             # DAS-02 (modelo entidad-relación)
+│   ├── DADS/
+│   │   ├── Grupo4_DADS.pdf             # Documento de Arquitectura y Diseño del Sistema
+│   │   ├── diagramas/                  # DCOMP-01, DD-01, DS-01 y MER-01 (.drawio y .png)
+│   │   └── ui/                         # Prototipos PANT-01 a PANT-06 (.drawio y .png)
+│   └── Cronograma_Gestion_Inmobiliaria_Equipo4.xlsx
+├── db/
+│   ├── schema.sql                      # Esquema de PostgreSQL 17 (MER-01)
+│   └── pruebas_schema.sql              # Pruebas de restricciones del esquema
+├── Evidencias/                         # Evidencias de las actividades
+└── README.md
+```
+
+### Versiones de los documentos
+
+Cada documento conserva el mismo nombre de archivo; sus versiones están en el historial de Git y se identifican con tags.
+
+| Documento | Versión | Fecha | Tag |
+| :--- | :--- | :--- | :--- |
+| Acta de Inicio | v0.1 | 18/11/2026 | `acta-v0.1` |
+| Acta de Inicio | v1.0 | 24/11/2026 | `acta-v1.0` |
+| SRS | v0.1 | 18/11/2026 | `srs-v0.1` |
+| SRS | v1.0 | 24/11/2026 | `srs-v1.0` |
+| SRS | v2.0 | 02/12/2026 | `srs-v2.0` |
+| DAS | v0.1 | 02/12/2026 | `das-v0.1` |
+| DADS | v0.1 | 02/12/2026 | `dads-v0.1` |
+
+Para ver una versión anterior: `git show srs-v1.0:Docs/SRS/Grupo4_SRS.pdf > Grupo4_SRS_v1.0.pdf` (antes de la reorganización la ruta era `Docs/Grupo4_SRS.pdf`).
