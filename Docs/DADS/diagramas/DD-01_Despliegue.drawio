@@ -1,0 +1,158 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="DD-01 Despliegue" name="DD-01 Despliegue">
+    <mxGraphModel dx="1330" dy="845" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c101" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;size=12;flipH=1;verticalAlign=top;fontStyle=1;fontSize=11;fillColor=#F7F9FC;strokeColor=#2F5597;" value="«device»&lt;br&gt;PC del usuario" vertex="1">
+          <mxGeometry height="170" width="210" x="20" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="c102" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=white;strokeColor=#7F9CC4;fontColor=#1F1F1F;fontSize=10.5;" value="Navegador web&lt;br&gt;(Chrome, Firefox)" vertex="1">
+          <mxGeometry height="50" width="160" x="40" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="c103" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;size=12;flipH=1;verticalAlign=top;fontStyle=1;fontSize=11;fillColor=#FBFCFE;strokeColor=#2F5597;" value="«device» VPS DigitalOcean · Ubuntu Server 22.04 x64 · 1 vCPU · 1 GB RAM · 25 GB SSD" vertex="1">
+          <mxGeometry height="670" width="800" x="270" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c104" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;size=12;flipH=1;verticalAlign=top;fontStyle=1;fontSize=11;fillColor=#F7F9FC;strokeColor=#2F5597;" value="«executionEnvironment»&lt;br&gt;Apache2 :80 / :443" vertex="1">
+          <mxGeometry height="190" width="290" x="300" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c105" parent="1" style="spacingLeft=30;rounded=0;whiteSpace=wrap;html=1;fillColor=white;strokeColor=#7F9CC4;fontColor=#1F1F1F;fontSize=10.5;" value="Virtual host inmobiliaria&lt;br&gt;proxy inverso + Let&#39;s Encrypt" vertex="1">
+          <mxGeometry height="44" width="240" x="320" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="c106" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F2F2F2;strokeColor=#7F9CC4;fontColor=#1F1F1F;fontSize=10.5;" value="Sitios existentes (sin cambios)" vertex="1">
+          <mxGeometry height="40" width="240" x="320" y="228" as="geometry" />
+        </mxCell>
+        <mxCell id="c107" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;size=12;flipH=1;verticalAlign=top;fontStyle=1;fontSize=11;fillColor=#F7F9FC;strokeColor=#2F5597;" value="«executionEnvironment»&lt;br&gt;Cron del host" vertex="1">
+          <mxGeometry height="130" width="290" x="300" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="c108" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=white;strokeColor=#7F9CC4;fontColor=#1F1F1F;fontSize=10.5;" value="07:00 procesar_avisos&lt;br&gt;02:00 respaldo (pg_dump + /media)" vertex="1">
+          <mxGeometry height="44" width="240" x="320" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="c109" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFF8E5;strokeColor=#B7860B;fontColor=#1F1F1F;fontSize=10.5;dashed=1;" value="Respaldos en /var/backups&lt;br&gt;(7 copias diarias)" vertex="1">
+          <mxGeometry height="60" width="290" x="300" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="c110" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;size=12;flipH=1;verticalAlign=top;fontStyle=1;fontSize=11;fillColor=#F7F9FC;strokeColor=#2F5597;" value="«executionEnvironment»&lt;br&gt;Docker Engine + Compose" vertex="1">
+          <mxGeometry height="580" width="410" x="630" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c111" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;size=12;flipH=1;verticalAlign=top;fontStyle=1;fontSize=11;fillColor=#F7F9FC;strokeColor=#2F5597;" value="«container» web" vertex="1">
+          <mxGeometry height="180" width="360" x="655" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="c112" parent="1" style="spacingLeft=62;rounded=0;whiteSpace=wrap;html=1;fillColor=white;strokeColor=#7F9CC4;fontColor=#1F1F1F;fontSize=10.5;" value="«artifact» Django 5 + Gunicorn (2 workers)&lt;br&gt;vistas HTML, ORM, WhiteNoise" vertex="1">
+          <mxGeometry height="44" width="310" x="675" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="c113" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F2F2F2;strokeColor=#7F9CC4;fontColor=#1F1F1F;fontSize=10.5;" value="127.0.0.1:8080 → 8000&lt;br&gt;mem_limit 320 MB" vertex="1">
+          <mxGeometry height="50" width="310" x="675" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="c114" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;size=12;flipH=1;verticalAlign=top;fontStyle=1;fontSize=11;fillColor=#F7F9FC;strokeColor=#2F5597;" value="«container» db" vertex="1">
+          <mxGeometry height="150" width="360" x="655" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="c115" parent="1" style="spacingLeft=55;rounded=0;whiteSpace=wrap;html=1;fillColor=white;strokeColor=#7F9CC4;fontColor=#1F1F1F;fontSize=10.5;" value="«artifact» PostgreSQL 17&lt;br&gt;:5432 solo red interna&lt;br&gt;mem_limit 256 MB · shared_buffers 64 MB" vertex="1">
+          <mxGeometry height="76" width="310" x="675" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="c116" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=9;fillColor=#F2F2F2;strokeColor=#555555;fontSize=10;" value="volumen&lt;br&gt;media (archivos)" vertex="1">
+          <mxGeometry height="80" width="160" x="665" y="575" as="geometry" />
+        </mxCell>
+        <mxCell id="c117" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=9;fillColor=#F2F2F2;strokeColor=#555555;fontSize=10;" value="volumen&lt;br&gt;pgdata" vertex="1">
+          <mxGeometry height="80" width="160" x="845" y="575" as="geometry" />
+        </mxCell>
+        <mxCell id="c118" edge="1" parent="1" source="c102" style="edgeStyle=none;html=1;rounded=0;endArrow=open;endFill=0;endSize=10;strokeColor=#333333;strokeWidth=1.3;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" target="c105" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="300" y="375" />
+              <mxPoint x="300" y="192" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c119" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;labelBackgroundColor=#FFFFFF;" value="HTTPS :443" vertex="1">
+          <mxGeometry height="17" width="66" x="217" y="351.5" as="geometry" />
+        </mxCell>
+        <mxCell id="c120" edge="1" parent="1" source="c105" style="edgeStyle=none;html=1;rounded=0;endArrow=open;endFill=0;endSize=10;strokeColor=#333333;strokeWidth=1.3;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.996;entryY=0.122;entryDx=0;entryDy=0;entryPerimeter=0;" target="c111" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c121" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;labelBackgroundColor=#FFFFFF;" value="HTTP&lt;br&gt;127.0.0.1:8080" vertex="1">
+          <mxGeometry height="30" width="88.4" x="565.8" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="c122" edge="1" parent="1" source="c111" style="edgeStyle=none;html=1;rounded=0;endArrow=open;endFill=0;endSize=10;strokeColor=#333333;strokeWidth=1.3;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0800;entryDx=0;entryDy=0;entryPerimeter=0;" target="c114" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c123" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;labelBackgroundColor=#FFFFFF;" value="TCP 5432&lt;br&gt;(red Docker)" vertex="1">
+          <mxGeometry height="30" width="77.2" x="861.4" y="355" as="geometry" />
+        </mxCell>
+        <mxCell id="c124" edge="1" parent="1" source="c114" style="edgeStyle=none;html=1;rounded=0;endArrow=none;strokeColor=#333333;strokeWidth=1.3;dashed=1;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.25;exitY=1.009;exitDx=0;exitDy=0;exitPerimeter=0;" target="c117" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c125" edge="1" parent="1" source="c111" style="edgeStyle=none;html=1;rounded=0;endArrow=none;strokeColor=#333333;strokeWidth=1.3;dashed=1;exitX=0.902;exitY=1.009;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" target="c116" value="">
+          <mxGeometry relative="1" x="-0.8179" as="geometry">
+            <Array as="points">
+              <mxPoint x="690" y="370" />
+              <mxPoint x="645" y="370" />
+              <mxPoint x="645" y="615" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c126" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;labelBackgroundColor=#FFFFFF;" value="/app/media" vertex="1">
+          <mxGeometry height="17" width="66" x="612" y="551.5" as="geometry" />
+        </mxCell>
+        <mxCell id="c127" edge="1" parent="1" source="c108" style="edgeStyle=none;html=1;rounded=0;endArrow=open;endFill=0;endSize=10;strokeColor=#333333;strokeWidth=1.3;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.832;entryDx=0;entryDy=0;entryPerimeter=0;" target="c111" value="">
+          <mxGeometry relative="1" x="0.0034" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="522" />
+              <mxPoint x="620" y="320" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c128" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=10;labelBackgroundColor=#FFFFFF;" value="docker compose exec&lt;br&gt;web manage.py …" vertex="1">
+          <mxGeometry height="30" width="116.4" x="501.8" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="c129" edge="1" parent="1" source="c108" style="edgeStyle=none;html=1;rounded=0;endArrow=open;endFill=0;endSize=10;strokeColor=#333333;strokeWidth=1.3;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" target="c109" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_chrome" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/chrome/chrome-original.svg;" value="" vertex="1">
+          <mxGeometry height="26" width="26" x="95" y="316" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_firefox" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firefox/firefox-original.svg;" value="" vertex="1">
+          <mxGeometry height="26" width="26" x="127" y="316" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_do" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/digitalocean/digitalocean-original.svg;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="288" y="47" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_ubuntu" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/ubuntu/ubuntu-plain.svg;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="324" y="47" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_apache" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apache/apache-original.svg;" value="" vertex="1">
+          <mxGeometry height="36" width="36" x="312" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_le" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.simpleicons.org/letsencrypt;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="328" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_linux" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg;" value="" vertex="1">
+          <mxGeometry height="36" width="36" x="312" y="448" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_docker" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg;" value="" vertex="1">
+          <mxGeometry height="44" width="44" x="662" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_python" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="667" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_django" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/django/django-plain.svg;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="682" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_gunicorn" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.simpleicons.org/gunicorn;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="716" y="233" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_pg1" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="667" y="402" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_pg2" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg;" value="" vertex="1">
+          <mxGeometry height="46" width="46" x="685" y="455" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_dockvol1" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg;" value="" vertex="1">
+          <mxGeometry height="26" width="26" x="677" y="615" as="geometry" />
+        </mxCell>
+        <mxCell id="logo_dockvol2" parent="1" style="shape=image;html=1;aspect=fixed;imageAspect=0;verticalLabelPosition=bottom;verticalAlign=top;image=https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg;" value="" vertex="1">
+          <mxGeometry height="26" width="26" x="857" y="615" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
