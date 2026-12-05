@@ -1,9 +1,13 @@
--- Pruebas de db/schema.sql con datos ficticios. Cada bloque marcado Ex debe fallar.
+-- Pruebas de db/schema.sql con datos ficticios. Cada bloque marcado Ex debe fallar (E1 a E11).
 -- Ejecutar sobre una base vacía después de schema.sql: psql -f db/pruebas_schema.sql
 \set ON_ERROR_STOP off
-INSERT INTO usuario(username,password_hash,rol) VALUES ('prop','x','propietario');
-INSERT INTO propietario(usuario_id,nombre,identificacion,correo) VALUES (1,'P','1700000000','p@x.ec');
-INSERT INTO propiedad(propietario_id,codigo,tipo,metros_cuadrados,espacios,habitaciones,modalidad) VALUES (1,'D-01','departamento',80,4,2,'temporal'),(1,'C-01','casa',120,6,3,'tradicional');
+INSERT INTO usuario(username,password_hash,rol) VALUES ('prop','x','propietario'),('cont','x','contador'),('prop2','x','propietario');
+INSERT INTO propietario(usuario_id,nombre,identificacion,correo) VALUES (1,'P','1700000000','p@x.ec'),(3,'P2','1700000001','p2@x.ec');
+BEGIN;
+INSERT INTO propiedad(codigo,tipo,metros_cuadrados,espacios,habitaciones,modalidad) VALUES ('D-01','departamento',80,4,2,'temporal'),('C-01','casa',120,6,3,'tradicional');
+INSERT INTO propietario_propiedad VALUES (1,1),(2,1),(1,2);   -- D-01 tiene dos propietarios
+COMMIT;
+SELECT 'E10 propiedad sin propietario'; INSERT INTO propiedad(codigo,tipo,metros_cuadrados,espacios,habitaciones,modalidad) VALUES ('L-01','local',50,1,0,'tradicional');
 INSERT INTO administrador_externo(nombre) VALUES ('Admin');
 INSERT INTO inquilino(nombre) VALUES ('I');
 BEGIN;
@@ -33,7 +37,8 @@ SELECT 'E5 ingreso sobre movimiento egreso'; INSERT INTO ingreso(movimiento_id,t
 SELECT 'E6 pagado sin comprobante'; UPDATE egreso SET estado_pago='pagado' WHERE movimiento_id=3;
 SELECT 'E7 cierre con pendientes'; UPDATE periodo_mensual SET estado='cerrado',cerrado_por=1,fecha_cierre=now() WHERE id=1;
 UPDATE egreso SET estado_pago='pagado',comprobante_pago='p.pdf';
-UPDATE periodo_mensual SET estado='cerrado',cerrado_por=1,fecha_cierre=now() WHERE id=1;
+SELECT 'E11 cierre por un usuario que no es propietario'; UPDATE periodo_mensual SET estado='cerrado',cerrado_por=2,fecha_cierre=now() WHERE id=1;
+UPDATE periodo_mensual SET estado='cerrado',cerrado_por=3,fecha_cierre=now() WHERE id=1;   -- cierra el copropietario
 SELECT 'E8 borrar en mes cerrado'; DELETE FROM movimiento WHERE id=3;
 SELECT 'E9 editar egreso en mes cerrado'; UPDATE egreso SET comprobante_pago='x.pdf' WHERE movimiento_id=3;
 SELECT * FROM v_utilidad_mensual;

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión Inmobiliaria · Prototipo navegable (Grupo 4)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#1c2430;background:#f3f5f8}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:600}
+a{color:#1d5fbf;text-decoration:none}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.sb{background:#16213a;color:#c9d3e3;display:flex;flex-direction:column}
+.brand{padding:18px 20px 14px;border-bottom:1px solid #26324e}
+.brand b{display:block;color:#fff;font-size:15px}
+.brand span{font-size:12px;color:#8f9cb5}
+.nav{padding:10px 0;flex:1}
+.nav a{display:flex;align-items:center;justify-content:space-between;padding:9px 20px;color:#c9d3e3;border-left:3px solid transparent;font-size:13.5px}
+.nav a:hover{background:#1d2a47}
+.nav a.on{background:#22325a;color:#fff;border-left-color:#5b9bff}
+.nav .grp{padding:14px 20px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6f7d98}
+.cnt{background:#d64545;color:#fff;border-radius:10px;font-size:11px;padding:0 7px;line-height:18px}
+.me{padding:14px 20px;border-top:1px solid #26324e;font-size:12.5px}
+.me b{color:#fff;display:block}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;background:#fff;border-bottom:1px solid #e1e6ee}
+.top h1{font-size:17px;flex:1}
+.top .crumb{font-size:12px;color:#6b778a;font-weight:400;display:block}
+.demo{display:flex;gap:8px;align-items:center;font-size:12px;color:#6b778a;background:#f6f7fa;border:1px dashed #c6cedb;border-radius:6px;padding:4px 8px}
+.demo select{border:1px solid #cfd6e2;border-radius:4px;padding:2px 4px;background:#fff;font-size:12px}
+.page{padding:20px 24px;flex:1;min-width:0}
+.card{background:#fff;border:1px solid #e1e6ee;border-radius:8px}
+.card>.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid #edf0f5}
+.card>.hd h3{font-size:14px}
+.card>.bd{padding:14px 16px}
+.muted{color:#6b778a}
+.small{font-size:12px}
+.row{display:flex;gap:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.btn{border:1px solid #cfd6e2;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f2f5fa}
+.btn.pri{background:#1d5fbf;border-color:#1d5fbf;color:#fff}
+.btn.pri:hover{background:#174f9f}
+.btn.dan{background:#fff;border-color:#d64545;color:#b42f2f}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.b{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-ok{background:#e3f4e6;color:#23753a}
+.b-warn{background:#fff1d6;color:#94610a}
+.b-err{background:#fde4e4;color:#b42f2f}
+.b-info{background:#e5eefc;color:#1d5fbf}
+.b-mut{background:#eceff4;color:#5b6678}
+.b-tmp{background:#efe6fb;color:#6a2c91}
+.ban{display:flex;gap:10px;align-items:flex-start;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+.ban b{display:block}
+.ban.err{background:#fdecec;border:1px solid #f3b9b9;color:#8f2424}
+.ban.warn{background:#fff6e2;border:1px solid #f0d49a;color:#7a5208}
+.ban.info{background:#eaf2fe;border:1px solid #bcd3f6;color:#1a4c94}
+.ban .act{margin-left:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:#6b778a;text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid #e1e6ee;background:#fafbfd}
+td{padding:8px 10px;border-bottom:1px solid #eef1f5;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.off td{color:#97a1b2}
+tr.off td.desc{text-decoration:line-through}
+tfoot td{font-weight:600;background:#fafbfd}
+.empty{text-align:center;padding:48px 20px;color:#6b778a}
+.empty b{display:block;color:#1c2430;font-size:15px;margin-bottom:4px}
+.empty .btn{margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid #e1e6ee;border-radius:8px;padding:10px 14px}
+.kpi span{font-size:12px;color:#6b778a;display:block}
+.kpi span.b{display:inline-block;font-size:12px;margin:3px 0}
+.kpi b{font-size:18px;font-variant-numeric:tabular-nums}
+.kpi small{display:block;font-size:11.5px;color:#6b778a}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.f label{color:#465166;font-weight:600}
+.f label i{color:#d64545;font-style:normal}
+.f input,.f select,.f textarea{border:1px solid #cfd6e2;border-radius:6px;padding:6px 8px;background:#fff}
+.f.bad input,.f.bad select{border-color:#d64545;background:#fff8f8}
+.f .msg{color:#b42f2f;font-size:11.5px}
+.f .hint{color:#6b778a;font-size:11.5px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.form .full{grid-column:1/-1}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #e1e6ee;padding:0 16px}
+.tabs a{padding:10px 12px;color:#5b6678;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:13px;cursor:pointer}
+.tabs a.on{color:#1d5fbf;border-bottom-color:#1d5fbf;font-weight:600}
+/* maestro-detalle */
+.md{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+.list .it{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 14px;border-bottom:1px solid #eef1f5;cursor:pointer}
+.list .it:hover{background:#f7f9fc}
+.list .it.on{background:#eaf2fe;box-shadow:inset 3px 0 0 #1d5fbf}
+.list .it .nm{font-weight:600}
+.list .it .sub{font-size:12px;color:#6b778a}
+.list .it .bs{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#e0a10b;display:inline-block}
+.filters{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid #edf0f5;flex-wrap:wrap}
+.chip{border:1px solid #cfd6e2;border-radius:14px;padding:2px 10px;font-size:12px;cursor:pointer;background:#fff}
+.chip.on{background:#16213a;border-color:#16213a;color:#fff}
+.search{width:100%;border:1px solid #cfd6e2;border-radius:6px;padding:6px 10px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px}
+.facts div span{display:block;font-size:11.5px;color:#6b778a}
+.facts div b{font-weight:600}
+.dh{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid #edf0f5}
+.dh h2{font-size:18px}
+.dh .acts{margin-left:auto;display:flex;gap:6px}
+.lock{display:flex;gap:8px;align-items:center;font-size:12.5px;color:#7a5208;background:#fff6e2;border:1px solid #f0d49a;border-radius:6px;padding:6px 10px;margin-top:12px}
+/* libro */
+.ledger td.amt{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.sec td{background:#f6f8fb;font-weight:600;font-size:12px;color:#465166;text-transform:uppercase;letter-spacing:.04em}
+.calc{font-variant-numeric:tabular-nums}
+.calc .l{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e1e6ee}
+.calc .l.tot{border-bottom:none;border-top:2px solid #1c2430;margin-top:4px;padding-top:10px;font-size:16px;font-weight:700}
+.calc .l .op{color:#6b778a;font-size:12px;margin-left:6px}
+.split{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:10px 0 6px}
+.split div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11.5px;font-weight:600}
+.leg{display:flex;gap:14px;font-size:12px;color:#5b6678}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+/* avisos */
+.q .it{display:grid;grid-template-columns:34px 1fr auto;gap:12px;padding:12px 16px;border-bottom:1px solid #eef1f5;align-items:center}
+.q .ic{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.q .it.venc{background:#fff8f8}
+.q .t{font-weight:600}
+.q .s{font-size:12px;color:#6b778a}
+.q .acts{display:flex;gap:6px;align-items:center}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(22,33,58,.35);display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:460px;background:#fff;box-shadow:-8px 0 24px rgba(22,33,58,.18);transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer .dhd{padding:14px 18px;border-bottom:1px solid #e1e6ee;display:flex;gap:10px;align-items:flex-start}
+.drawer .dhd h3{font-size:15px}
+.drawer .dbd{padding:14px 18px;overflow:auto;flex:1}
+.doc{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f5}
+.pdf{width:38px;height:44px;border:1px solid #e2b4b4;border-radius:4px;background:#fff5f5;color:#b42f2f;font-size:10px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
+.pdf.img{border-color:#b8c9e4;background:#f3f7fd;color:#1d5fbf}
+.tl{border-left:2px solid #dbe2ec;margin-left:6px;padding-left:14px}
+.tl .ev{position:relative;padding:0 0 14px}
+.tl .ev:before{content:"";position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #1d5fbf}
+.tl .ev.g:before{border-color:#9aa5b8}
+.tl .ev b{display:block;font-size:13px}
+.tl .ev span{font-size:12px;color:#6b778a}
+/* reportes */
+.chart{display:flex;align-items:flex-end;gap:18px;height:170px;padding:10px 6px 0;border-bottom:1px solid #cfd6e2}
+.chart .g{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:3px;height:100%;position:relative}
+.chart .g i{display:block;width:14px;border-radius:2px 2px 0 0}
+.chart .g em{position:absolute;bottom:-20px;font-style:normal;font-size:11.5px;color:#6b778a}
+.chk{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px}
+.ok{color:#23753a;font-weight:700}
+.no{color:#b42f2f;font-weight:700}
+/* login */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#16213a}
+.login .card{width:380px;padding:28px}
+.login h2{font-size:19px;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer"></aside>
+<script>
+/* ---------- datos de ejemplo (solo campos del SRS) ---------- */
+const S = {rol: "Propietario", estado: "normal", sel: "P-01", tab: "ficha", qf: "todos", mod: "todas", contrato: false, dtab: "docs", nov: false, mov: false};
+const USR = {Propietario: "Fernando Chicaiza", Administrador: "Christopher Benavides", Contador: "Mikael Hidalgo"};
+const PROPS = [
+ {id:"P-01", nm:"Departamento La Carolina", dir:"Av. República de El Salvador N34-120, Quito", mod:"Temporal", est:"Ocupada", m2:72, esp:4, hab:2, cer:"Electrónica con código", inf:"Ascensor, parqueadero, gas centralizado", amob:true, prop:["Fernando Chicaiza","Rosa Sambachi"], c:{id:"ADM-2026-003", tipo:"Administración", ini:"01/02/2026", fin:"31/01/2027", vig:"Vigente", quien:"Andes Rentals (administrador externo)", pct:"25 %"}, alerta:null, neto:650},
+ {id:"P-02", nm:"Suite González Suárez", dir:"Av. González Suárez N27-85, Quito", mod:"Temporal", est:"Ocupada", m2:48, esp:3, hab:1, cer:"Electrónica con código", inf:"Ascensor, gimnasio", amob:true, prop:["Fernando Chicaiza"], c:{id:"ADM-2025-011", tipo:"Administración", ini:"12/12/2025", fin:"11/12/2026", vig:"Vigente", quien:"Andes Rentals (administrador externo)", pct:"20 %"}, alerta:"Contrato vence en 6 días", neto:512.4},
+ {id:"P-03", nm:"Casa Cumbayá", dir:"Calle Francisco de Orellana E5-14, Cumbayá", mod:"Tradicional", est:"Ocupada", m2:180, esp:9, hab:4, cer:"Mecánica de seguridad", inf:"Jardín, 2 parqueaderos, cisterna", amob:false, prop:["Fernando Chicaiza","Rosa Sambachi"], c:{id:"ARR-2025-007", tipo:"Arrendamiento", ini:"01/03/2025", fin:"28/02/2027", vig:"Vigente", quien:"Inquilino: Daniela Paredes", pct:"Canon 1 150,00"}, alerta:null, neto:1050},
+ {id:"P-04", nm:"Departamento Quicentro", dir:"Av. Naciones Unidas E8-45, Quito", mod:"Tradicional", est:"Ocupada", m2:95, esp:5, hab:3, cer:"Mecánica", inf:"Ascensor, parqueadero", amob:true, prop:["Fernando Chicaiza"], c:{id:"ARR-2026-002", tipo:"Arrendamiento", ini:"15/01/2026", fin:"14/01/2027", vig:"Vigente", quien:"Inquilino: Jorge Almeida", pct:"Canon 700,00"}, alerta:null, neto:600},
+ {id:"P-05", nm:"Suite La Floresta", dir:"Calle Lérida E12-30, Quito", mod:"Temporal", est:"Ocupada", m2:42, esp:3, hab:1, cer:"Electrónica con código", inf:"Terraza comunal", amob:true, prop:["Rosa Sambachi"], c:{id:"ADM-2026-005", tipo:"Administración", ini:"01/04/2026", fin:"31/03/2027", vig:"Vigente", quien:"Andes Rentals (administrador externo)", pct:"30 %"}, alerta:null, neto:388},
+ {id:"P-06", nm:"Casa Conocoto", dir:"Av. Ilaló S3-210, Conocoto", mod:"Tradicional", est:"Disponible", m2:150, esp:8, hab:3, cer:"Mecánica", inf:"Patio, parqueadero", amob:false, prop:["Fernando Chicaiza"], c:{id:"ARR-2024-004", tipo:"Arrendamiento", ini:"01/11/2024", fin:"31/10/2026", vig:"Vencido", quien:"Inquilino: Luis Vaca", pct:"Canon 850,00"}, alerta:null, neto:-45},
+ {id:"P-07", nm:"Departamento Bellavista", dir:"Calle José Bosmediano E15-60, Quito", mod:"Temporal", est:"En mantenimiento", m2:65, esp:4, hab:2, cer:"Electrónica con código", inf:"Ascensor, vista panorámica", amob:true, prop:["Fernando Chicaiza"], c:{id:"ADM-2025-009", tipo:"Administración", ini:"01/09/2025", fin:"30/09/2026", vig:"Terminado", quien:"Andes Rentals (administrador externo)", pct:"25 %"}, alerta:null, neto:0},
+ {id:"P-08", nm:"Departamento El Batán", dir:"Av. Eloy Alfaro N39-50, Quito", mod:"Tradicional", est:"Ocupada", m2:88, esp:5, hab:2, cer:"Mecánica", inf:"Parqueadero, bodega", amob:false, prop:["Rosa Sambachi"], c:{id:"ARR-2026-006", tipo:"Arrendamiento", ini:"01/06/2026", fin:"31/05/2027", vig:"Vigente", quien:"Inquilino: Paola Endara", pct:"Canon 680,00"}, alerta:null, neto:615},
+ {id:"P-09", nm:"Suite Iñaquito", dir:"Av. Amazonas N36-10, Quito", mod:"Temporal", est:"Ocupada", m2:40, esp:3, hab:1, cer:"Electrónica con código", inf:"Ascensor, coworking", amob:true, prop:["Fernando Chicaiza"], c:{id:"ADM-2026-008", tipo:"Administración", ini:"01/07/2026", fin:"30/06/2027", vig:"Vigente", quien:"Andes Rentals (administrador externo)", pct:"Monto fijo 180,00"}, alerta:null, neto:402},
+ {id:"P-10", nm:"Casa Tumbaco", dir:"Calle Juan Montalvo y Ruta Viva, Tumbaco", mod:"Tradicional", est:"Ocupada", m2:210, esp:10, hab:4, cer:"Mecánica de seguridad", inf:"Jardín, piscina comunal", amob:true, prop:["Fernando Chicaiza","Rosa Sambachi"], c:{id:"ARR-2026-001", tipo:"Arrendamiento", ini:"10/01/2026", fin:"09/01/2027", vig:"Vigente", quien:"Inquilino: Andrés Molina", pct:"Canon 1 400,00"}, alerta:null, neto:1290}
+];
+const INV = [
+ {d:"Sofá de 3 puestos", cat:"Muebles", q:1, p:420, e:"Bueno", f:"03/02/2026", o:"Tela gris"},
+ {d:"Cama matrimonial con colchón", cat:"Muebles", q:2, p:380, e:"Bueno", f:"03/02/2026", o:""},
+ {d:"Refrigeradora 14 pies", cat:"Electrodomésticos", q:1, p:650, e:"Nuevo", f:"03/02/2026", o:""},
+ {d:"Televisor 50\"", cat:"Electrónica", q:1, p:480, e:"Dañado", f:"03/02/2026", o:"Pantalla rayada (ver novedad)"},
+ {d:"Microondas", cat:"Electrodomésticos", q:1, p:120, e:"Dado de baja", f:"03/02/2026", o:"Reemplazado el 20/10/2026"},
+ {d:"Juego de vajilla (24 piezas)", cat:"Menaje", q:1, p:85, e:"Regular", f:"03/02/2026", o:"Faltan 2 tazas"},
+ {d:"Sábanas y edredón", cat:"Lencería", q:4, p:45, e:"Bueno", f:"03/02/2026", o:""},
+ {d:"Microondas", cat:"Electrodomésticos", q:1, p:135, e:"Nuevo", f:"20/10/2026", o:"Reposición"}
+];
+const NOV = [
+ {f:"18/11/2026", it:"Televisor 50\"", t:"Daño", obs:"Huésped reportó pantalla rayada al salir", m:160, r:"Andes Rentals (administrador externo)"},
+ {f:"20/10/2026", it:"Microondas", t:"Pérdida (baja)", obs:"No enciende; sin reparación posible", m:120, r:"Andes Rentals (administrador externo)"}
+];
+const MOV = {
+ ing:[{t:"Ingreso bruto mensual (renta temporal)", f:"30/11/2026", m:1000, est:"Registrado", comp:"informe_nov.pdf"}],
+ egr:[{t:"Servicios básicos · luz", v:"05/12/2026", m:38, est:"Pagado", comp:"luz_nov.pdf"},
+      {t:"Servicios básicos · agua", v:"10/12/2026", m:17, est:"Pendiente", comp:"agua_nov.jpg"},
+      {t:"Alícuota", v:"05/12/2026", m:45, est:"Pagado", comp:"alicuota_nov.pdf"},
+      {t:"Servicio de administración (comisión 25 %)", v:"10/12/2026", m:250, est:"Pendiente", comp:"liquidación", liq:true}],
+ dep:[{t:"Depósito de garantía (no suma a ingresos)", f:"01/02/2026", m:500, est:"Retenido"}]
+};
+const AVISOS = [
+ {k:"cierre", t:"Cierre pendiente de octubre 2026", p:"P-06 Casa Conocoto", lim:"15/11/2026", d:-20, rf:"RF-22", a:"Ir al cierre", go:"#reportes"},
+ {k:"factura", t:"Factura de agua pendiente de pago", p:"P-01 Departamento La Carolina", lim:"10/12/2026", d:5, rf:"RF-21", a:"Registrar pago", go:"#movimientos"},
+ {k:"contrato", t:"Contrato ADM-2025-011 por vencer", p:"P-02 Suite González Suárez", lim:"11/12/2026", d:6, rf:"RF-06", a:"Ver contrato", go:"drawer:P-02"},
+ {k:"factura", t:"Factura de luz pendiente de pago", p:"P-05 Suite La Floresta", lim:"12/12/2026", d:7, rf:"RF-21", a:"Registrar pago", go:"#movimientos"}
+];
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const m = n => { const neg = n < 0; let [e, d] = Math.abs(n).toFixed(2).split("."); e = e.replace(/\B(?=(\d{3})+(?!\d))/g, " "); return (neg ? "−" : "") + e + "," + d; };
+const bE = e => ({"Ocupada":"b-ok","Disponible":"b-info","En mantenimiento":"b-warn"}[e] || "b-mut");
+const bV = v => ({"Vigente":"b-ok","Vencido":"b-err","Terminado":"b-mut"}[v]);
+const bI = e => ({"Nuevo":"b-ok","Bueno":"b-ok","Regular":"b-warn","Dañado":"b-err","Dado de baja":"b-mut"}[e]);
+const bM = x => x === "Temporal" ? "b-tmp" : "b-info";
+const NAV = [
+ ["cartera","Cartera de propiedades",["Propietario","Administrador"]],
+ ["inventario","Inventario",["Propietario","Administrador"]],
+ ["movimientos","Movimientos del mes",["Propietario","Administrador","Contador"]],
+ ["liquidacion","Liquidaciones",["Propietario","Administrador","Contador"]],
+ ["reportes","Reportes y cierre",["Propietario","Administrador","Contador"]],
+ ["avisos","Avisos",["Propietario","Administrador"]]
+];
+const TITLES = {cartera:["Cartera de propiedades","PANT-02 · M1 Propiedades y M3 Contratos"], inventario:["Inventario valorado y novedades","PANT-03 · M4 Inventario"], movimientos:["Libro de movimientos · noviembre 2026","PANT-04 · M5 Ingresos y egresos"], liquidacion:["Liquidación de comisión · noviembre 2026","PANT-05 · M2 Liquidaciones"], reportes:["Reportes y cierre de mes","PANT-06 · M6 Reportes"], avisos:["Avisos","PANT-07 · Avisos en la plataforma"]};
+function route(){ return (location.hash || "#login").slice(1); }
+function go(h){ location.hash = h; }
+window.addEventListener("hashchange", render);
+function set(k, v){ S[k] = v; render(); }
+/* ---------- marco ---------- */
+function shell(view, body){
+  const allowed = NAV.filter(n => n[2].includes(S.rol));
+  const nav = allowed.map(n => `<a href="#${n[0]}" class="${view===n[0]?"on":""}"><span>${n[1]}</span>${n[0]==="avisos"&&S.estado!=="vacio"?`<span class="cnt">${AVISOS.length}</span>`:""}</a>`).join("");
+  const t = TITLES[view];
+  return `<div class="app"><aside class="sb"><div class="brand"><b>Gestión Inmobiliaria</b><span>Portafolio · 10 propiedades</span></div>
+  <nav class="nav"><div class="grp">Operación</div>${nav}</nav>
+  <div class="me"><b>${USR[S.rol]}</b>${S.rol==="Contador"?"Contador / Asistente":S.rol==="Administrador"?"Administrador del sistema":"Propietario"} · <a href="#login" style="color:#8fb6ff">Salir</a></div></aside>
+  <section class="main"><header class="top"><h1><span class="crumb">${t[1]}</span>${t[0]}</h1>
+  <div class="demo">Prototipo · Rol <select onchange="chRol(this.value)">${["Propietario","Administrador","Contador"].map(r=>`<option ${r===S.rol?"selected":""}>${r}</option>`).join("")}</select>
+  Estado <select onchange="set('estado',this.value)">${[["normal","Normal"],["vacio","Vacío"],["error","Error"],["alerta","Alerta"]].map(([v,l])=>`<option value="${v}" ${v===S.estado?"selected":""}>${l}</option>`).join("")}</select></div></header>
+  <div class="page">${body}</div></section></div>`;
+}
+function chRol(r){ S.rol = r; const v = route(); const ok = NAV.find(n => n[0]===v && n[2].includes(r)); if(!ok){ go(r==="Contador"?"#movimientos":"#cartera"); } else render(); }
+function ban(kind, title, text, act){ return `<div class="ban ${kind}"><div><b>${title}</b>${text}</div>${act?`<div class="act">${act}</div>`:""}</div>`; }
+/* ---------- PANT-01 ---------- */
+function vLogin(){
+  const e = S.estado;
+  return `<div class="login"><div class="card"><h2>Gestión Inmobiliaria</h2><p class="muted small" style="margin:0 0 18px">Acceso solo para usuarios internos (Propietario, Administrador del sistema, Contador/Asistente).</p>
+  ${e==="error"?ban("err","No se pudo iniciar sesión","Usuario o contraseña incorrectos."):""}
+  ${e==="alerta"?ban("warn","Cuenta bloqueada temporalmente","Se registraron 5 intentos fallidos. Podrá intentar de nuevo en 15 minutos."):""}
+  <div class="f ${e==="vacio"?"bad":""}" style="margin-bottom:10px"><label>Usuario <i>*</i></label><input value="${e==="vacio"?"":"fchicaiza"}">${e==="vacio"?'<span class="msg">Campo obligatorio</span>':""}</div>
+  <div class="f ${e==="vacio"?"bad":""}" style="margin-bottom:16px"><label>Contraseña <i>*</i></label><input type="password" value="${e==="vacio"?"":"secreto123"}">${e==="vacio"?'<span class="msg">Campo obligatorio</span>':""}</div>
+  <button class="btn pri" style="width:100%" ${e==="alerta"?"disabled":""} onclick="S.estado='normal';go(S.rol==='Contador'?'#movimientos':'#cartera')">Ingresar</button>
+  <div class="demo" style="margin-top:18px;justify-content:center">Prototipo · Rol <select onchange="S.rol=this.value">${["Propietario","Administrador","Contador"].map(r=>`<option ${r===S.rol?"selected":""}>${r}</option>`).join("")}</select>
+  Estado <select onchange="set('estado',this.value)">${[["normal","Normal"],["vacio","Vacío"],["error","Error"],["alerta","Alerta"]].map(([v,l])=>`<option value="${v}" ${v===S.estado?"selected":""}>${l}</option>`).join("")}</select></div>
+  <p class="muted small" style="text-align:center;margin:14px 0 0">PANT-01 · RF-01</p></div></div>`;
+}
+/* ---------- PANT-02 maestro-detalle ---------- */
+function vCartera(){
+  const e = S.estado;
+  if(e==="vacio") return `<div class="card"><div class="empty"><b>Todavía no hay propiedades en su cartera</b>Registre la primera con su modalidad de renta, estado y características (RF-02).<br><button class="btn pri">Registrar propiedad</button></div></div>`;
+  let list = PROPS.filter(p => S.mod==="todas" || p.mod===S.mod);
+  const p = PROPS.find(x => x.id===S.sel) || PROPS[0];
+  const items = list.map(x => `<div class="it ${x.id===p.id?"on":""}" onclick="set('sel','${x.id}')"><div><div class="nm">${x.id} · ${x.nm}</div><div class="sub">${x.m2} m² · ${x.hab} hab. · ${x.amob?"Amoblada":"Sin amoblar"}</div></div><div>${(x.alerta||(e==="alerta"&&x.id==="P-01"))?'<span class="dot" title="Aviso pendiente"></span>':""}</div><div class="bs"><span class="b ${bM(x.mod)}">${x.mod}</span><span class="b ${bE(x.est)}">${x.est}</span><span class="b ${bV(x.c.vig)}">Contrato ${x.c.vig.toLowerCase()}</span></div></div>`).join("");
+  const err = e==="error" ? ban("err","No se pudo cargar el detalle de "+p.id,"El servidor no respondió. Los datos de la lista pueden estar desactualizados.",`<button class="btn sm" onclick="set('estado','normal')">Reintentar</button>`) : "";
+  const alertaC = (e==="alerta" && p.id==="P-01") ? ban("warn","El contrato ADM-2026-003 vence en 5 días","Registre la renovación como un contrato nuevo; el anterior se conserva en el historial (RF-07).",`<button class="btn sm" onclick="S.tab='contratos';S.contrato=true;render()">Registrar renovación</button>`) : (p.alerta ? ban("warn", p.alerta, "Aviso generado 7 días antes del vencimiento (RF-06).", `<button class="btn sm" onclick="openDrawer('${p.id}')">Ver contrato</button>`) : "");
+  const vigente = p.c.vig==="Vigente";
+  const ficha = `<div class="facts">
+   <div><span>Modalidad de renta</span><b>${p.mod}</b></div><div><span>Estado</span><b>${p.est}</b></div><div><span>Metros cuadrados</span><b>${p.m2} m²</b></div>
+   <div><span>Espacios</span><b>${p.esp}</b></div><div><span>Habitaciones</span><b>${p.hab}</b></div><div><span>Cerraduras</span><b>${p.cer}</b></div>
+   <div style="grid-column:span 2"><span>Infraestructura</span><b>${p.inf}</b></div><div><span>Condición de amoblado</span><b>${p.amob?"Amoblada (lleva inventario)":"Sin amoblar"}</b></div></div>
+   ${vigente?`<div class="lock">&#128274; <span><b>Cambio de modalidad bloqueado:</b> hay un contrato vigente hasta ${p.c.fin}. Registre primero su conclusión y las cláusulas aplicables (RF-03, RN-06).</span></div>`:""}`;
+  const formC = S.contrato ? `<div class="card" style="margin-top:12px;border-color:#bcd3f6"><div class="hd"><h3>Registrar contrato notariado</h3><button class="btn sm" onclick="set('contrato',false)">Cancelar</button></div><div class="bd"><div class="form">
+   <div class="f"><label>Tipo de contrato <i>*</i></label><select><option>${p.mod==="Temporal"?"Administración (renta temporal)":"Arrendamiento (renta fija)"}</option></select><span class="hint">Muestra los campos del tipo elegido</span></div>
+   <div class="f"><label>PDF del contrato notariado <i>*</i></label><input type="file"><span class="hint">Solo PDF, hasta 10 MB</span></div>
+   <div class="f"><label>Fecha de inicio <i>*</i></label><input value="01/02/2027"></div><div class="f"><label>Fecha de vencimiento <i>*</i></label><input value="31/01/2028"></div>
+   ${p.mod==="Temporal"?`<div class="f"><label>Administrador externo <i>*</i></label><input value="Andes Rentals"></div><div class="f"><label>Comisión pactada <i>*</i></label><select><option>25 %</option><option>20 %</option><option>30 %</option><option>Monto fijo (excepción)</option></select></div>`
+   :`<div class="f"><label>Nombre del inquilino <i>*</i></label><input value=""></div><div class="f"><label>Correo del inquilino</label><input placeholder="Opcional, solo contacto"></div><div class="f"><label>Canon mensual <i>*</i></label><input value=""></div>`}
+   <div class="f"><label>Garantía <i>*</i></label><input value="500,00"></div>
+   <div class="f full"><label>Cláusulas clave <i>*</i></label><textarea rows="2">Terminación anticipada con 30 días de aviso.</textarea></div>
+   <div class="full" style="display:flex;justify-content:flex-end;gap:8px"><button class="btn pri">Guardar contrato</button></div></div></div></div>` : "";
+  const contratos = `<table><thead><tr><th>Contrato</th><th>Tipo</th><th>Inicio</th><th>Vencimiento</th><th>Contraparte</th><th>Condición</th><th>Vigencia</th><th></th></tr></thead><tbody>
+   <tr><td><b>${p.c.id}</b></td><td>${p.c.tipo}</td><td>${p.c.ini}</td><td>${p.c.fin}</td><td>${p.c.quien}</td><td>${p.c.pct}</td><td><span class="b ${bV(p.c.vig)}">${p.c.vig}</span></td><td><button class="btn sm" onclick="openDrawer('${p.id}')">PDF</button></td></tr>
+   ${p.id==="P-01"?`<tr class="off"><td>ADM-2025-002</td><td>Administración</td><td>01/02/2025</td><td>31/01/2026</td><td>Andes Rentals</td><td>25 %</td><td><span class="b b-mut">Vencido</span></td><td><button class="btn sm" onclick="openDrawer('P-01')">PDF</button></td></tr>`:""}
+   </tbody></table>${formC}`;
+  const props = `<table><thead><tr><th>Propietario</th><th>Puede cerrar el mes</th></tr></thead><tbody>${p.prop.map(n=>`<tr><td>${n}</td><td><span class="b b-ok">Sí</span></td></tr>`).join("")}</tbody></table><p class="muted small">Una propiedad puede tener varios propietarios y cualquiera de ellos ejecuta el cierre (CR-06).</p>`;
+  return `<div class="md"><div class="card list"><div style="padding:10px 14px;border-bottom:1px solid #edf0f5"><input class="search" placeholder="Buscar por código o nombre"></div>
+   <div class="filters">${["todas","Tradicional","Temporal"].map(f=>`<span class="chip ${S.mod===f?"on":""}" onclick="set('mod','${f}')">${f==="todas"?"Todas":f}</span>`).join("")}<span class="muted small" style="margin-left:auto;align-self:center">${list.length} de 10</span></div>${items}</div>
+   <div>${err}${alertaC}<div class="card"><div class="dh"><div><h2>${p.nm}</h2><div class="muted small">${p.id} · ${p.dir}</div><div style="margin-top:6px;display:flex;gap:4px"><span class="b ${bM(p.mod)}">${p.mod}</span><span class="b ${bE(p.est)}">${p.est}</span></div></div>
+   <div class="acts"><button class="btn" onclick="openDrawer('${p.id}')">Respaldos PDF</button><button class="btn">Editar ficha</button><button class="btn pri" onclick="S.tab='contratos';S.contrato=true;render()">Registrar contrato</button></div></div>
+   <div class="kpis" style="padding:14px 16px 0;margin-bottom:0">
+    <div class="kpi"><span>Contrato</span><b><span class="b ${bV(p.c.vig)}">${p.c.vig}</span></b><small>${p.c.id} · hasta ${p.c.fin}</small></div>
+    <div class="kpi"><span>Condición pactada</span><b>${p.c.pct}</b><small>${p.c.tipo}</small></div>
+    <div class="kpi"><span>Equipamiento activo</span><b>${p.amob?m(p.id==="P-01"?2710:1980):"—"}</b><small>${p.amob?"RF-09":"No lleva inventario"}</small></div>
+    <div class="kpi"><span>Utilidad neta · octubre</span><b>${m(p.neto)}</b><small>Mes cerrado</small></div></div>
+   <div class="tabs" style="margin-top:14px">${[["ficha","Ficha"],["contratos","Contratos"],["prop","Propietarios"]].map(([k,l])=>`<a class="${S.tab===k?"on":""}" onclick="set('tab','${k}')">${l}</a>`).join("")}</div>
+   <div class="bd">${S.tab==="ficha"?ficha:S.tab==="contratos"?contratos:props}</div></div></div></div>`;
+}
+/* ---------- PANT-03 inventario ---------- */
+function vInventario(){
+  const e = S.estado;
+  const sel = `<div class="row" style="align-items:center;margin-bottom:14px"><div class="f" style="flex-direction:row;align-items:center;gap:8px"><label>Propiedad</label><select><option>P-01 · Departamento La Carolina (Temporal, amoblada)</option></select></div><span class="muted small" style="margin-left:auto">Responsable de daños en renta temporal: administrador externo (RN-08)</span></div>`;
+  if(e==="vacio") return sel + `<div class="card"><div class="empty"><b>P-03 Casa Cumbayá no está amoblada</b>El inventario valorado aplica solo a propiedades amobladas (RN-08). Si la propiedad pasa a amoblada, actualice su ficha y luego agregue los ítems.<br><button class="btn" onclick="go('#cartera')">Ir a la ficha</button></div></div>`;
+  const act = INV.filter(i => i.e!=="Dado de baja");
+  const total = act.reduce((s,i)=>s+i.q*i.p,0);
+  const perd = NOV.reduce((s,n)=>s+n.m,0);
+  const rows = INV.map(i => `<tr class="${i.e==="Dado de baja"?"off":""}"><td class="desc">${i.d}</td><td>${i.cat}</td><td class="n">${i.q}</td><td class="n">${m(i.p)}</td><td class="n">${i.e==="Dado de baja"?"—":m(i.q*i.p)}</td><td><span class="b ${bI(i.e)}">${i.e}</span></td><td>${i.f}</td><td class="small">${i.o}</td></tr>`).join("");
+  const formN = `<div class="form" style="margin-top:10px">
+   <div class="f"><label>Ítem <i>*</i></label><select><option>Televisor 50"</option></select></div>
+   <div class="f"><label>Tipo de novedad <i>*</i></label><select><option>Daño</option><option>Pérdida (da de baja el ítem)</option></select></div>
+   <div class="f ${e==="error"?"bad":""}"><label>Monto de pérdida <i>*</i></label><input value="${e==="error"?"0,00":"160,00"}">${e==="error"?'<span class="msg">Debe ser mayor que 0</span>':""}</div>
+   <div class="f"><label>Responsable <i>*</i></label><input value="Andes Rentals (administrador externo)"><span class="hint">Propuesto según la modalidad</span></div>
+   <div class="f full"><label>Observación <i>*</i></label><textarea rows="2">Huésped reportó pantalla rayada al salir</textarea></div>
+   <div class="full" style="text-align:right"><button class="btn pri">Registrar novedad</button></div></div>`;
+  return sel + (e==="error"?ban("err","No se guardó la novedad","El monto de pérdida debe ser mayor que 0. Corrija el campo marcado."):"")
+   + (e==="alerta"?ban("warn","1 ítem en estado Dañado","El televisor sigue sumando al equipamiento activo hasta que se repare o se dé de baja."):"")
+   + `<div class="kpis"><div class="kpi"><span>Valor del equipamiento activo</span><b>${m(total)}</b><small>Σ cantidad × precio unitario, sin dados de baja (RF-09)</small></div>
+   <div class="kpi"><span>Ítems activos</span><b>${act.length}</b><small>de ${INV.length} registrados</small></div>
+   <div class="kpi"><span>Dados de baja</span><b>${INV.length-act.length}</b><small>no suman al valor</small></div>
+   <div class="kpi"><span>Pérdidas registradas</span><b>${m(perd)}</b><small>${NOV.length} novedades</small></div></div>
+   <div class="card" style="margin-bottom:16px"><div class="hd"><h3>Inventario valorado</h3><button class="btn sm pri">Agregar ítem</button></div>
+   <table><thead><tr><th>Descripción</th><th>Categoría</th><th class="n">Cant.</th><th class="n">Precio unit.</th><th class="n">Subtotal</th><th>Estado</th><th>Fecha</th><th>Observaciones</th></tr></thead><tbody>${rows}</tbody>
+   <tfoot><tr><td colspan="4">Equipamiento activo</td><td class="n">${m(total)}</td><td colspan="3"></td></tr></tfoot></table></div>
+   <div class="card"><div class="hd"><h3>Novedades: daños y pérdidas</h3><button class="btn sm" onclick="set('nov',!S.nov)">${S.nov?"Cerrar formulario":"Registrar novedad"}</button></div><div class="bd">
+   <table><thead><tr><th>Fecha</th><th>Ítem</th><th>Tipo</th><th>Observación</th><th class="n">Monto de pérdida</th><th>Responsable</th></tr></thead><tbody>${NOV.map(n=>`<tr><td>${n.f}</td><td>${n.it}</td><td><span class="b ${n.t==="Daño"?"b-err":"b-mut"}">${n.t}</span></td><td>${n.obs}</td><td class="n">${m(n.m)}</td><td>${n.r}</td></tr>`).join("")}</tbody></table>
+   ${(S.nov||e==="error")?formN:""}</div></div>`;
+}
+/* ---------- PANT-04 libro ---------- */
+function vMovimientos(){
+  const e = S.estado;
+  const cerrado = e==="alerta";
+  const head = `<div class="row" style="align-items:center;margin-bottom:14px"><div class="f" style="flex-direction:row;align-items:center;gap:8px"><label>Propiedad</label><select><option>P-01 · Departamento La Carolina (Temporal)</option></select></div><div class="f" style="flex-direction:row;align-items:center;gap:8px"><label>Periodo</label><select><option>${cerrado?"Octubre 2026":"Noviembre 2026"}</option></select></div>
+   <span class="b ${cerrado?"b-mut":"b-ok"}">${cerrado?"Cerrado":"Abierto"}</span><div style="margin-left:auto"><button class="btn pri" ${cerrado?"disabled":""} onclick="set('mov',!S.mov)">Registrar movimiento</button></div></div>`;
+  if(e==="vacio") return head + `<div class="card"><div class="empty"><b>Sin movimientos en noviembre 2026</b>Registre el canon o el ingreso bruto del mes y los egresos con su comprobante. Cada movimiento exige su archivo (RF-13).<br><button class="btn pri">Registrar movimiento</button></div></div>`;
+  const ingT = MOV.ing.reduce((s,x)=>s+x.m,0), com = 250, egrOp = MOV.egr.filter(x=>!x.liq).reduce((s,x)=>s+x.m,0);
+  const r = (t, a, b, mm, est, comp, warn) => `<tr><td>${t}</td><td>${a}</td><td><span class="b ${est==="Pagado"||est==="Registrado"?"b-ok":est==="Retenido"?"b-info":"b-warn"}">${est}</span></td><td>${comp?`<a onclick="openDrawer('P-01')" style="cursor:pointer">${comp}</a>`:""}</td><td class="amt">${mm}</td><td>${b}</td></tr>`;
+  const form = (S.mov||e==="error") ? `<div class="card" style="margin-bottom:16px;border-color:#bcd3f6"><div class="hd"><h3>Registrar movimiento</h3><button class="btn sm" onclick="set('mov',false)">Cancelar</button></div><div class="bd"><div class="form" style="grid-template-columns:repeat(3,1fr)">
+   <div class="f"><label>Naturaleza <i>*</i></label><select><option>Egreso operativo</option><option>Ingreso</option><option>Depósito de garantía</option></select></div>
+   <div class="f"><label>Tipo <i>*</i></label><select><option>Servicios básicos</option><option>Alícuotas</option><option>Mantenimiento</option><option>Reparaciones</option><option>Reposiciones</option></select></div>
+   <div class="f"><label>Monto <i>*</i></label><input value="17,00"></div>
+   <div class="f"><label>Fecha de vencimiento <i>*</i></label><input value="10/12/2026"></div>
+   <div class="f"><label>Estado de pago <i>*</i></label><select><option>Pendiente</option><option>Pagado</option></select></div>
+   <div class="f ${e==="error"?"bad":""}"><label>Comprobante <i>*</i></label><input type="file">${e==="error"?'<span class="msg">Adjunte el comprobante (PDF, JPG o PNG, hasta 10 MB)</span>':'<span class="hint">PDF, JPG o PNG, hasta 10 MB</span>'}</div>
+   <div style="grid-column:1/-1;text-align:right"><button class="btn pri">Guardar</button></div></div></div></div>` : "";
+  const out = head + (e==="error"?ban("err","No se guardó el egreso","Todo ingreso o egreso necesita su comprobante adjunto (RF-13)."):"")
+   + (cerrado?ban("info","Periodo cerrado: solo lectura","Octubre 2026 lo cerró Fernando Chicaiza el 10&#x2F;11&#x2F;2026 a las 09:14. No admite registrar, modificar ni eliminar movimientos (RN-12).",`<button class="btn sm" onclick="openDrawer('P-01','hist')">Ver bitácora</button>`):"")
+   + form
+   + `<div class="kpis"><div class="kpi"><span>Ingresos brutos del mes</span><b>${m(ingT)}</b><small>Garantías aparte</small></div><div class="kpi"><span>Comisión del administrador</span><b>${m(com)}</b><small>Desde la liquidación</small></div><div class="kpi"><span>Egresos operativos</span><b>${m(egrOp)}</b><small>Servicios, alícuotas, mantenimiento</small></div><div class="kpi"><span>Utilidad neta mensual</span><b>${m(ingT-com-egrOp)}</b><small>RN-10</small></div></div>
+   <div class="card ledger"><table><thead><tr><th>Concepto</th><th>Fecha / vencimiento</th><th>Estado</th><th>Comprobante</th><th class="n">Monto</th><th></th></tr></thead><tbody>
+   <tr class="sec"><td colspan="6">Ingresos</td></tr>${MOV.ing.map(x=>r(x.t,x.f,"",m(x.m),x.est,x.comp)).join("")}
+   <tr class="sec"><td colspan="6">Egresos</td></tr>${MOV.egr.map(x=>r(x.t + (x.liq?' <span class="b b-tmp">Liquidación</span>':""),x.v,x.est==="Pendiente"&&!cerrado?`<button class="btn sm" onclick="openPago()">Registrar pago</button>`:"","− "+m(x.m),cerrado?"Pagado":x.est,x.liq?"":x.comp)).join("")}
+   <tr class="sec"><td colspan="6">Depósitos de garantía · no suman a ingresos (RF-11)</td></tr>${MOV.dep.map(x=>r(x.t,x.f,"",m(x.m),x.est,"")).join("")}
+   </tbody><tfoot><tr><td colspan="4">Utilidad neta mensual = ${m(ingT)} − ${m(com)} − ${m(egrOp)}</td><td class="n">${m(ingT-com-egrOp)}</td><td></td></tr></tfoot></table></div>`
+  return cerrado ? out.replace(/(\d\d)\/11\/2026/g,"$1/10/2026").replace(/(\d\d)\/12\/2026/g,"$1/11/2026").replace(/_nov/g,"_oct") : out;
+}
+/* ---------- PANT-05 liquidación ---------- */
+function vLiquidacion(){
+  const e = S.estado;
+  const head = `<div class="row" style="align-items:center;margin-bottom:14px"><div class="f" style="flex-direction:row;align-items:center;gap:8px"><label>Propiedad en renta temporal</label><select><option>P-01 · Departamento La Carolina</option></select></div><div class="f" style="flex-direction:row;align-items:center;gap:8px"><label>Periodo</label><select><option>Noviembre 2026</option></select></div><span class="b b-ok">Abierto</span></div>`;
+  const inf = `<div class="card"><div class="hd"><h3>1 · Informe mensual del administrador externo</h3><span class="muted small">RF-14</span></div><div class="bd"><div class="form" style="grid-template-columns:1fr">
+   <div class="f"><label>PDF del informe <i>*</i></label>${e==="vacio"?'<input type="file">':'<div class="doc" style="border:none;padding:0"><div class="pdf">PDF</div><div><b>informe_andes_nov2026.pdf</b><div class="muted small">412 KB · cargado el 02/12/2026</div></div><button class="btn sm">Cambiar</button></div>'}</div>
+   <div class="f"><label>Número de reservas <i>*</i></label><input value="${e==="vacio"?"":"9"}"></div>
+   <div class="f"><label>Ingreso bruto del mes <i>*</i></label><input value="${e==="vacio"?"":"1 000,00"}"><span class="hint">Valor único del mes según el informe (CR-03)</span></div></div></div></div>`;
+  if(e==="vacio") return head + `<div class="grid2">${inf}<div class="card"><div class="empty"><b>Aún no hay liquidación para noviembre 2026</b>Cargue el informe con el número de reservas y el ingreso bruto. La comisión se calcula con el contrato de administración vigente.<br><button class="btn pri" disabled>Calcular comisión</button></div></div></div>`;
+  if(e==="error") return head + ban("err","No se puede liquidar noviembre 2026","No hay un contrato de administración vigente para este periodo (422). Registre o renueve el contrato en la ficha de la propiedad.",`<button class="btn sm" onclick="go('#cartera')">Ir a contratos</button>`) + `<div class="grid2">${inf}<div class="card"><div class="empty"><b>Sin contrato que aplicar</b>El porcentaje (20 %, 25 % o 30 %) o el monto fijo salen del contrato; el sistema no los pide a mano.</div></div></div>`;
+  const bruto = 1000, pct = .25, com = bruto*pct, egr = 100, neto = bruto-com-egr;
+  const hist = [["Octubre 2026",920,"25 %",230,"Pagado"],["Septiembre 2026",1180,"25 %",295,"Pagado"],["Agosto 2026",1340,"25 %",335,"Pagado"]];
+  return head + (e==="alerta"?ban("warn","Comisión pendiente de pago","El egreso de 250,00 por servicio de administración sigue pendiente y bloquea el cierre de noviembre (RN-12).",`<button class="btn sm" onclick="openPago()">Registrar pago</button>`):"")
+   + `<div class="grid2" style="margin-bottom:16px">${inf}
+   <div class="card"><div class="hd"><h3>2 · Desglose de la comisión</h3><span class="b b-warn">Egreso pendiente</span></div><div class="bd calc">
+   <div class="l"><span>Ingreso bruto del mes</span><b>${m(bruto)}</b></div>
+   <div class="l"><span>Contrato ADM-2026-003 · Andes Rentals<span class="op">vigente hasta 31/01/2027</span></span><b>25 %</b></div>
+   <div class="l"><span>Comisión del administrador<span class="op">25 % × ${m(bruto)}</span></span><b>− ${m(com)}</b></div>
+   <div class="l"><span>Egresos operativos del mes<span class="op">luz, agua, alícuota</span></span><b>− ${m(egr)}</b></div>
+   <div class="l tot"><span>Utilidad neta mensual</span><span>${m(neto)}</span></div>
+   <div class="split"><div style="flex:${neto};background:#2e7d32">Neto ${m(neto)}</div><div style="flex:${com};background:#6a2c91">Comisión</div><div style="flex:${egr};background:#c2570c">Egr.</div></div>
+   <div class="leg"><span><i style="background:#2e7d32"></i>Utilidad neta 65 %</span><span><i style="background:#6a2c91"></i>Comisión 25 %</span><span><i style="background:#c2570c"></i>Egresos 10 %</span></div>
+   <p class="muted small" style="margin:10px 0 0">Al confirmar, la comisión se registra como egreso «Servicio de administración» en estado pendiente (RF-15). Si el contrato pacta monto fijo, se toma ese monto.</p>
+   <div style="text-align:right;margin-top:10px"><button class="btn pri">Confirmar liquidación</button></div></div></div></div>
+   <div class="card"><div class="hd"><h3>Liquidaciones anteriores</h3><span class="muted small">P-01 · meses cerrados</span></div><table><thead><tr><th>Periodo</th><th class="n">Ingreso bruto</th><th class="n">Comisión pactada</th><th class="n">Comisión</th><th>Pago</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${h[0]}</td><td class="n">${m(h[1])}</td><td class="n">${h[2]}</td><td class="n">${m(h[3])}</td><td><span class="b b-ok">${h[4]}</span></td></tr>`).join("")}</tbody></table></div>`;
+}
+/* ---------- PANT-06 reportes y cierre ---------- */
+function vReportes(){
+  const e = S.estado;
+  const filt = `<div class="card" style="margin-bottom:16px"><div class="bd row" style="align-items:flex-end;flex-wrap:wrap">
+   <div class="f"><label>Propiedad</label><select><option>P-01 · Departamento La Carolina</option><option>Consolidado del portafolio</option></select></div>
+   <div class="f"><label>Modalidad</label><select><option>Todas</option></select></div>
+   <div class="f ${e==="error"?"bad":""}"><label>Desde</label><input value="${e==="error"?"01/2024":"08/2026"}"></div><div class="f ${e==="error"?"bad":""}"><label>Hasta</label><input value="11/2026">${e==="error"?'<span class="msg">Máximo 24 meses</span>':""}</div>
+   <button class="btn pri">Consultar</button><div style="margin-left:auto;display:flex;gap:6px"><button class="btn" ${e!=="normal"&&e!=="alerta"?"disabled":""}>Exportar PDF</button><button class="btn" ${e!=="normal"&&e!=="alerta"?"disabled":""}>Excel / CSV</button></div></div></div>`;
+  if(e==="vacio") return filt + `<div class="card"><div class="empty"><b>Sin datos para el rango elegido</b>No hay movimientos registrados entre esas fechas. Amplíe el rango o elija otra propiedad.</div></div>`;
+  if(e==="error") return ban("err","No se generó el reporte","El rango supera 24 meses (400). Acorte el periodo para consultar o exportar.") + filt;
+  const D = [["Ago",1340,335,95],["Sep",1180,295,102],["Oct",920,230,98],["Nov",1000,250,100]];
+  const mx = 1400;
+  const chart = `<div class="chart">${D.map(d=>`<div class="g"><i style="height:${d[1]/mx*100}%;background:#1d5fbf"></i><i style="height:${(d[2]+d[3])/mx*100}%;background:#c2570c"></i><i style="height:${(d[1]-d[2]-d[3])/mx*100}%;background:#2e7d32"></i><em>${d[0]}</em></div>`).join("")}</div>
+   <div class="leg" style="margin-top:28px"><span><i style="background:#1d5fbf"></i>Ingresos brutos</span><span><i style="background:#c2570c"></i>Comisión + egresos</span><span><i style="background:#2e7d32"></i>Utilidad neta</span></div>`;
+  const tbl = `<table><thead><tr><th>Mes</th><th class="n">Ingresos</th><th class="n">Comisión</th><th class="n">Egresos op.</th><th class="n">Utilidad neta</th><th>Estado</th></tr></thead><tbody>${D.map((d,i)=>`<tr><td>${d[0]} 2026</td><td class="n">${m(d[1])}</td><td class="n">${m(d[2])}</td><td class="n">${m(d[3])}</td><td class="n"><b>${m(d[1]-d[2]-d[3])}</b></td><td><span class="b ${i<3?"b-mut":"b-ok"}">${i<3?"Cerrado":"Abierto"}</span></td></tr>`).join("")}</tbody></table>`;
+  const puede = S.rol!=="Contador";
+  const cierre = `<div class="card"><div class="hd"><h3>Cierre de noviembre 2026</h3><span class="b b-ok">Abierto</span></div><div class="bd">
+   <div class="chk"><span class="ok">✓</span>Ingreso bruto e informe registrados</div>
+   <div class="chk"><span class="ok">✓</span>Luz pagada (38,00)</div>
+   <div class="chk"><span class="no">✗</span>Agua pendiente (17,00) · vence 10/12/2026</div>
+   <div class="chk"><span class="no">✗</span>Comisión del administrador pendiente (250,00)</div>
+   <p class="muted small">Para cerrar deben estar pagados los servicios básicos y, en renta temporal, la comisión (RN-12). El cierre bloquea el mes y registra quién y cuándo.</p>
+   ${puede?`<button class="btn pri" disabled style="width:100%">Cerrar mes · 2 pendientes</button>`:`<p class="small" style="color:#7a5208">El Contador/Asistente consulta el estado; el cierre lo ejecuta un propietario.</p>`}</div></div>`;
+  return (e==="alerta"?ban("warn","Cierre pendiente: octubre 2026 de P-06 Casa Conocoto","Ya pasó el día 15 y el mes sigue abierto. El sistema no lo cierra solo; puede cerrarlo ahora (RF-22).",`<button class="btn sm">Revisar octubre</button>`):"") + filt
+   + `<div style="display:grid;grid-template-columns:1fr 340px;gap:16px"><div class="card"><div class="hd"><h3>Utilidad neta mensual · P-01</h3><span class="muted small">Mismos valores que la exportación</span></div><div class="bd">${chart}</div>${tbl}</div>${cierre}</div>`;
+}
+/* ---------- PANT-07 avisos ---------- */
+function vAvisos(){
+  const e = S.estado;
+  const tabs = [["todos","Todos"],["contrato","Contratos"],["factura","Facturas"],["cierre","Cierres"]];
+  const th = `<div class="tabs">${tabs.map(([k,l])=>`<a class="${S.qf===k?"on":""}" onclick="set('qf','${k}')">${l} ${e==="vacio"?"":`<span class="muted">(${k==="todos"?AVISOS.length:AVISOS.filter(a=>a.k===k).length})</span>`}</a>`).join("")}<span class="muted small" style="margin-left:auto;align-self:center">Ordenado por fecha límite · revisión diaria 07:00</span></div>`;
+  if(e==="vacio") return `<div class="card">${th}<div class="empty"><b>No hay avisos pendientes</b>Contratos, facturas y cierres están al día. La próxima revisión automática es mañana a las 07:00.</div></div>`;
+  if(e==="error") return ban("err","No se pudieron cargar los avisos","Revise su conexión e intente de nuevo. Los avisos no se pierden: se vuelven a generar en la revisión diaria.",`<button class="btn sm" onclick="set('estado','normal')">Reintentar</button>`) + `<div class="card">${th}<div class="empty">Sin datos</div></div>`;
+  const IC = {contrato:["b-tmp","CT"], factura:["b-warn","FC"], cierre:["b-err","CM"]};
+  const list = AVISOS.filter(a => S.qf==="todos" || a.k===S.qf);
+  const items = list.map(a => `<div class="it ${a.d<0?"venc":""}"><div class="ic ${IC[a.k][0]}">${IC[a.k][1]}</div><div><div class="t">${a.t}</div><div class="s">${a.p} · fecha límite ${a.lim} · ${a.rf}</div></div>
+   <div class="acts"><span class="b ${a.d<0?"b-err":a.d<=5?"b-warn":"b-info"}">${a.d<0?`Vencido hace ${-a.d} días`:`Faltan ${a.d} días`}</span><button class="btn sm pri" onclick="${a.go.startsWith("drawer")?`openDrawer('${a.go.split(":")[1]}')`:a.k==="factura"?"openPago()":`go('${a.go}')`}">${a.a}</button><button class="btn sm" title="Marcar como leído">✓</button></div></div>`).join("");
+  return (e==="alerta"?ban("err","1 aviso vencido","El cierre de octubre de P-06 pasó la fecha del día 15. Los avisos vencidos se muestran primero."):"")
+   + `<div class="kpis"><div class="kpi"><span>Vencidos</span><b style="color:#b42f2f">1</b><small>Pasaron su fecha límite</small></div><div class="kpi"><span>Esta semana</span><b>3</b><small>Faltan 7 días o menos</small></div><div class="kpi"><span>Contratos por vencer</span><b>1</b><small>RF-06</small></div><div class="kpi"><span>Facturas pendientes</span><b>2</b><small>RF-21</small></div></div>
+   <div class="card q">${th}${items}</div>`;
+}
+/* ---------- PANT-08 drawer ---------- */
+function openDrawer(id, tab){ S.dprop = id; S.dtab = tab || "docs"; $("#drawer").innerHTML = drawerHtml(); $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); }
+function closeDrawer(){ $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); }
+function dTab(t){ S.dtab = t; $("#drawer").innerHTML = drawerHtml(); }
+function drawerHtml(){
+  const p = PROPS.find(x => x.id===S.dprop) || PROPS[0];
+  const e = S.estado;
+  const hd = `<div class="dhd"><div style="flex:1"><div class="muted small">PANT-08 · Respaldos documentales</div><h3>${p.id} · ${p.nm}</h3></div><button class="btn sm" onclick="closeDrawer()">Cerrar ✕</button></div>
+   <div class="tabs">${[["docs","Documentos"],["hist","Historial"]].map(([k,l])=>`<a class="${S.dtab===k?"on":""}" onclick="dTab('${k}')">${l}</a>`).join("")}</div>`;
+  if(e==="error") return hd + `<div class="dbd">${ban("err","Sin permiso sobre esta propiedad (403)","Solo los usuarios con permiso sobre la propiedad abren o descargan sus contratos y comprobantes (RF-05).")}</div>`;
+  if(e==="vacio") return hd + `<div class="dbd"><div class="empty"><b>Sin documentos cargados</b>Los contratos notariados se suben al registrarlos en la ficha de la propiedad.</div></div>`;
+  const al = (e==="alerta"||p.alerta) ? ban("warn", p.alerta || "El contrato vigente vence en 5 días", "La renovación se registra como un contrato nuevo; este queda en el historial (RF-07).") : "";
+  const doc = (t, s, v, img) => `<div class="doc"><div class="pdf ${img?"img":""}">${img?"JPG":"PDF"}</div><div><b>${t}</b><div class="muted small">${s}</div>${v?`<span class="b ${bV(v)}" style="margin-top:3px">${v}</span>`:""}</div><div style="display:flex;gap:4px"><button class="btn sm">Abrir</button><button class="btn sm">Descargar</button></div></div>`;
+  const docs = `<h4 style="font-size:12px;color:#6b778a;text-transform:uppercase;letter-spacing:.04em;margin:4px 0">Contratos notariados</h4>
+   ${doc(p.c.id+" · "+p.c.tipo, p.c.ini+" – "+p.c.fin+" · 1,8 MB", p.c.vig)}
+   ${p.id==="P-01"?doc("ADM-2025-002 · Administración","01/02/2025 – 31/01/2026 · 1,6 MB","Vencido"):""}
+   <h4 style="font-size:12px;color:#6b778a;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 4px">Informes y comprobantes · noviembre 2026</h4>
+   ${doc("informe_andes_nov2026.pdf","Informe mensual · 9 reservas · 412 KB")}
+   ${doc("luz_nov.pdf","Comprobante · Servicios básicos 38,00 · 220 KB")}
+   ${doc("agua_nov.jpg","Comprobante · Servicios básicos 17,00 · 640 KB","",true)}
+   <p class="muted small" style="margin-top:12px">Archivos guardados en el volumen media; la base de datos solo guarda ruta y metadatos (RNF-02).</p>`;
+  const hist = `<h4 style="font-size:12px;color:#6b778a;text-transform:uppercase;letter-spacing:.04em;margin:4px 0 10px">Cadena de contratos</h4><div class="tl">
+   <div class="ev"><b>${p.c.id} · ${p.c.vig}</b><span>${p.c.ini} – ${p.c.fin} · ${p.c.pct}</span></div>
+   ${p.id==="P-01"?`<div class="ev g"><b>ADM-2025-002 · Vencido</b><span>01/02/2025 – 31/01/2026 · renovado como ADM-2026-003, sin sobrescribir</span></div>`:""}</div>
+   <h4 style="font-size:12px;color:#6b778a;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 10px">Bitácora</h4><div class="tl">
+   <div class="ev"><b>Comprobante agua_nov.jpg agregado</b><span>02/12/2026 16:40 · Mikael Hidalgo (Contador)</span></div>
+   <div class="ev"><b>Informe de noviembre registrado</b><span>02/12/2026 16:32 · Mikael Hidalgo (Contador)</span></div>
+   <div class="ev"><b>Cierre de octubre 2026</b><span>10/11/2026 09:14 · Fernando Chicaiza (Propietario)</span></div>
+   <div class="ev g"><b>Contrato ADM-2026-003 cargado</b><span>28/01/2026 11:05 · Christopher Benavides (Administrador)</span></div></div>`;
+  return hd + `<div class="dbd">${al}${S.dtab==="docs"?docs:hist}</div>`;
+}
+function openPago(){
+  const e = S.estado;
+  $("#drawer").innerHTML = `<div class="dhd"><div style="flex:1"><div class="muted small">Registrar pago de un egreso</div><h3>Agua · P-01 · 17,00</h3></div><button class="btn sm" onclick="closeDrawer()">Cerrar ✕</button></div><div class="dbd"><div class="form" style="grid-template-columns:1fr">
+   <div class="f"><label>Fecha de pago <i>*</i></label><input value="05/12/2026"></div>
+   <div class="f ${e==="error"?"bad":""}"><label>Comprobante de pago <i>*</i></label><input type="file">${e==="error"?'<span class="msg">Obligatorio para marcar el egreso como pagado</span>':'<span class="hint">PDF, JPG o PNG, hasta 10 MB (CR-02)</span>'}</div>
+   <button class="btn pri">Marcar como pagado</button></div></div>`;
+  $("#drawer").classList.add("on"); $("#scrim").classList.add("on");
+}
+/* ---------- render ---------- */
+function render(){
+  const v = route();
+  closeDrawer();
+  if(v==="login"){ $("#root").innerHTML = vLogin(); return; }
+  const allowed = NAV.find(n => n[0]===v && n[2].includes(S.rol));
+  if(!allowed){ $("#root").innerHTML = shell("movimientos", ban("err","Sin acceso","Su rol no tiene permiso para esta sección (RN-02).")); return; }
+  const f = {cartera:vCartera, inventario:vInventario, movimientos:vMovimientos, liquidacion:vLiquidacion, reportes:vReportes, avisos:vAvisos}[v];
+  $("#root").innerHTML = shell(v, f());
+  const q = new URLSearchParams(location.search);
+  if(q.get("drawer") && !S._d){ S._d = 1; openDrawer(q.get("drawer"), q.get("dtab")); }
+}
+(function init(){ const q = new URLSearchParams(location.search); if(q.get("rol")) S.rol = q.get("rol"); if(q.get("estado")) S.estado = q.get("estado"); if(q.get("tab")) S.tab = q.get("tab"); if(q.get("contrato")) S.contrato = true; if(q.get("nov")) S.nov = true; render(); })();
+</script>
+</body>
+</html>
