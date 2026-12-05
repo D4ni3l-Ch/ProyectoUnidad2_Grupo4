@@ -350,8 +350,8 @@
         <mxCell id="c214" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=11.5;fontStyle=1;" value="Acceso" vertex="1">
           <mxGeometry height="19" width="50" x="245" y="326.5" as="geometry" />
         </mxCell>
-        <mxCell id="c215" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontStyle=0;" value="Inicio de sesión&lt;br&gt;y menú por rol&lt;br&gt;PANT-01&lt;br&gt;&lt;br&gt;Vista de Vue Router" vertex="1">
-          <mxGeometry height="69" width="120.2" x="245" y="346" as="geometry" />
+        <mxCell id="c215" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontStyle=0;" value="Inicio de sesión, menú&lt;br&gt;por rol y usuarios&lt;br&gt;PANT-01 · PANT-10&lt;br&gt;&lt;br&gt;Vista de Vue Router" vertex="1">
+          <mxGeometry height="69" width="160" x="245" y="346" as="geometry" />
         </mxCell>
         <mxCell id="c216" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=11.5;fontStyle=1;" value="COMP-01 Autenticación" vertex="1">
           <mxGeometry height="19" width="150.1" x="245" y="660.5" as="geometry" />
@@ -362,8 +362,8 @@
         <mxCell id="c218" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=11.5;fontStyle=1;" value="M1 Propiedades" vertex="1">
           <mxGeometry height="19" width="103.4" x="441" y="326.5" as="geometry" />
         </mxCell>
-        <mxCell id="c219" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontStyle=0;" value="Cartera&lt;br&gt;maestro-detalle&lt;br&gt;PANT-02&lt;br&gt;&lt;br&gt;Vista de Vue Router" vertex="1">
-          <mxGeometry height="69" width="120.2" x="441" y="346" as="geometry" />
+        <mxCell id="c219" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontStyle=0;" value="Cartera y registro&lt;br&gt;de propiedades&lt;br&gt;PANT-02 · PANT-09&lt;br&gt;&lt;br&gt;Vista de Vue Router" vertex="1">
+          <mxGeometry height="69" width="160" x="441" y="346" as="geometry" />
         </mxCell>
         <mxCell id="c220" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=11.5;fontStyle=1;" value="COMP-02 Propiedades" vertex="1">
           <mxGeometry height="19" width="136.7" x="441" y="660.5" as="geometry" />
@@ -422,8 +422,8 @@
         <mxCell id="c238" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=11.5;fontStyle=1;" value="M6 Reportes" vertex="1">
           <mxGeometry height="19" width="83.4" x="1421" y="326.5" as="geometry" />
         </mxCell>
-        <mxCell id="c239" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontStyle=0;" value="Utilidad neta,&lt;br&gt;exportación y cierre&lt;br&gt;PANT-06&lt;br&gt;&lt;br&gt;Vista de Vue Router" vertex="1">
-          <mxGeometry height="69" width="126" x="1421" y="346" as="geometry" />
+        <mxCell id="c239" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontStyle=0;" value="Utilidad neta, cierre&lt;br&gt;e historial&lt;br&gt;PANT-06 · PANT-11&lt;br&gt;&lt;br&gt;Vista de Vue Router" vertex="1">
+          <mxGeometry height="69" width="160" x="1421" y="346" as="geometry" />
         </mxCell>
         <mxCell id="c240" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=11.5;fontStyle=1;" value="COMP-07 Reportes" vertex="1">
           <mxGeometry height="19" width="116.7" x="1421" y="660.5" as="geometry" />
