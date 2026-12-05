@@ -161,7 +161,7 @@ tfoot td{font-weight:600;background:#fafbfd}
 <aside class="drawer" id="drawer"></aside>
 <script>
 /* ---------- datos de ejemplo (solo campos del SRS) ---------- */
-const S = {rol: "Propietario", estado: "normal", sel: "P-01", tab: "ficha", qf: "todos", mod: "todas", contrato: false, dtab: "docs", nov: false, mov: false};
+const S = {rol: "Propietario", estado: "normal", sel: "P-01", tab: "ficha", qf: "todos", mod: "todas", contrato: false, dtab: "docs", nov: false, mov: false, pmode: "editar", usel: "u1", htab: "mov", item: false, mprop: "P-01", rper: "mensual"};
 const USR = {Propietario: "Fernando Chicaiza", Administrador: "Christopher Benavides", Contador: "Mikael Hidalgo"};
 const PROPS = [
  {id:"P-01", nm:"Departamento La Carolina", dir:"Av. República de El Salvador N34-120, Quito", mod:"Temporal", est:"Ocupada", m2:72, esp:4, hab:2, cer:"Electrónica con código", inf:"Ascensor, parqueadero, gas centralizado", amob:true, prop:["Fernando Chicaiza","Rosa Sambachi"], c:{id:"ADM-2026-003", tipo:"Administración", ini:"01/02/2026", fin:"31/01/2027", vig:"Vigente", quien:"Andes Rentals (administrador externo)", pct:"25 %"}, alerta:null, neto:650},
@@ -197,6 +197,12 @@ const MOV = {
       {t:"Servicio de administración (comisión 25 %)", v:"10/12/2026", m:250, est:"Pendiente", comp:"liquidación", liq:true}],
  dep:[{t:"Depósito de garantía (no suma a ingresos)", f:"01/02/2026", m:500, est:"Retenido"}]
 };
+const MOV4 = {
+ ing:[{t:"Canon de arrendamiento · noviembre", f:"05/11/2026", m:700, est:"Registrado", comp:"canon_nov.pdf"}],
+ egr:[{t:"Alícuota", v:"05/12/2026", m:45, est:"Pagado", comp:"alicuota_nov.pdf"},
+      {t:"Mantenimiento · grifería", v:"20/11/2026", m:55, est:"Pagado", comp:"mant_nov.pdf"}],
+ dep:[{t:"Depósito de garantía · ARR-2026-002", f:"15/01/2026", m:700, est:"Retenido", comp:"garantia.pdf"}]
+};
 const AVISOS = [
  {k:"cierre", t:"Cierre pendiente de octubre 2026", p:"P-06 Casa Conocoto", lim:"15/11/2026", d:-20, rf:"RF-22", a:"Ir al cierre", go:"#reportes"},
  {k:"factura", t:"Factura de agua pendiente de pago", p:"P-01 Departamento La Carolina", lim:"10/12/2026", d:5, rf:"RF-21", a:"Registrar pago", go:"#movimientos"},
@@ -216,17 +222,21 @@ const NAV = [
  ["movimientos","Movimientos del mes",["Propietario","Administrador","Contador"]],
  ["liquidacion","Liquidaciones",["Propietario","Administrador","Contador"]],
  ["reportes","Reportes y cierre",["Propietario","Administrador","Contador"]],
- ["avisos","Avisos",["Propietario","Administrador"]]
+ ["avisos","Avisos",["Propietario","Administrador"]],
+ ["historial","Historial",["Propietario","Administrador","Contador"],"cons"],
+ ["usuarios","Usuarios y propietarios",["Administrador"],"cons"],
+ ["propiedad","Registro de propiedad",["Propietario","Administrador"],"oculto"]
 ];
-const TITLES = {cartera:["Cartera de propiedades","PANT-02 · M1 Propiedades y M3 Contratos"], inventario:["Inventario valorado y novedades","PANT-03 · M4 Inventario"], movimientos:["Libro de movimientos · noviembre 2026","PANT-04 · M5 Ingresos y egresos"], liquidacion:["Liquidación de comisión · noviembre 2026","PANT-05 · M2 Liquidaciones"], reportes:["Reportes y cierre de mes","PANT-06 · M6 Reportes"], avisos:["Avisos","PANT-07 · Avisos en la plataforma"]};
+const TITLES = {cartera:["Cartera de propiedades","PANT-02 · M1 Propiedades y M3 Contratos"], inventario:["Inventario valorado y novedades","PANT-03 · M4 Inventario"], movimientos:["Libro de movimientos · noviembre 2026","PANT-04 · M5 Ingresos y egresos"], liquidacion:["Liquidación de comisión · noviembre 2026","PANT-05 · M2 Liquidaciones"], reportes:["Reportes y cierre de mes","PANT-06 · M6 Reportes"], avisos:["Avisos","PANT-07 · Avisos en la plataforma"], propiedad:["Registro de propiedad","PANT-09 · M1 Propiedades"], usuarios:["Usuarios y propietarios","PANT-10 · Acceso por rol"], historial:["Historial","PANT-11 · Consulta con filtros"]};
 function route(){ return (location.hash || "#login").slice(1); }
 function go(h){ location.hash = h; }
 window.addEventListener("hashchange", render);
 function set(k, v){ S[k] = v; render(); }
 /* ---------- marco ---------- */
 function shell(view, body){
-  const allowed = NAV.filter(n => n[2].includes(S.rol));
-  const nav = allowed.map(n => `<a href="#${n[0]}" class="${view===n[0]?"on":""}"><span>${n[1]}</span>${n[0]==="avisos"&&S.estado!=="vacio"?`<span class="cnt">${AVISOS.length}</span>`:""}</a>`).join("");
+  const allowed = NAV.filter(n => n[2].includes(S.rol) && n[3]!=="oculto");
+  const item = n => `<a href="#${n[0]}" class="${view===n[0]||(view==="propiedad"&&n[0]==="cartera")?"on":""}"><span>${n[1]}</span>${n[0]==="avisos"&&S.estado!=="vacio"?`<span class="cnt">${AVISOS.length}</span>`:""}</a>`;
+  const nav = allowed.filter(n=>!n[3]).map(item).join("") + '<div class="grp">Consulta y administración</div>' + allowed.filter(n=>n[3]==="cons").map(item).join("");
   const t = TITLES[view];
   return `<div class="app"><aside class="sb"><div class="brand"><b>Gestión Inmobiliaria</b><span>Portafolio · 10 propiedades</span></div>
   <nav class="nav"><div class="grp">Operación</div>${nav}</nav>
@@ -254,7 +264,7 @@ function vLogin(){
 /* ---------- PANT-02 maestro-detalle ---------- */
 function vCartera(){
   const e = S.estado;
-  if(e==="vacio") return `<div class="card"><div class="empty"><b>Todavía no hay propiedades en su cartera</b>Registre la primera con su modalidad de renta, estado y características (RF-02).<br><button class="btn pri">Registrar propiedad</button></div></div>`;
+  if(e==="vacio") return `<div class="card"><div class="empty"><b>Todavía no hay propiedades en su cartera</b>Registre la primera con su modalidad de renta, estado y características (RF-02).<br><button class="btn pri" onclick="S.pmode='nuevo';S.estado='normal';go('#propiedad')">Registrar propiedad</button></div></div>`;
   let list = PROPS.filter(p => S.mod==="todas" || p.mod===S.mod);
   const p = PROPS.find(x => x.id===S.sel) || PROPS[0];
   const items = list.map(x => `<div class="it ${x.id===p.id?"on":""}" onclick="set('sel','${x.id}')"><div><div class="nm">${x.id} · ${x.nm}</div><div class="sub">${x.m2} m² · ${x.hab} hab. · ${x.amob?"Amoblada":"Sin amoblar"}</div></div><div>${(x.alerta||(e==="alerta"&&x.id==="P-01"))?'<span class="dot" title="Aviso pendiente"></span>':""}</div><div class="bs"><span class="b ${bM(x.mod)}">${x.mod}</span><span class="b ${bE(x.est)}">${x.est}</span><span class="b ${bV(x.c.vig)}">Contrato ${x.c.vig.toLowerCase()}</span></div></div>`).join("");
@@ -271,8 +281,7 @@ function vCartera(){
    <div class="f"><label>PDF del contrato notariado <i>*</i></label><input type="file"><span class="hint">Solo PDF, hasta 10 MB</span></div>
    <div class="f"><label>Fecha de inicio <i>*</i></label><input value="01/02/2027"></div><div class="f"><label>Fecha de vencimiento <i>*</i></label><input value="31/01/2028"></div>
    ${p.mod==="Temporal"?`<div class="f"><label>Administrador externo <i>*</i></label><input value="Andes Rentals"></div><div class="f"><label>Comisión pactada <i>*</i></label><select><option>25 %</option><option>20 %</option><option>30 %</option><option>Monto fijo (excepción)</option></select></div>`
-   :`<div class="f"><label>Nombre del inquilino <i>*</i></label><input value=""></div><div class="f"><label>Correo del inquilino</label><input placeholder="Opcional, solo contacto"></div><div class="f"><label>Canon mensual <i>*</i></label><input value=""></div>`}
-   <div class="f"><label>Garantía <i>*</i></label><input value="500,00"></div>
+   :`<div class="f"><label>Nombre del inquilino <i>*</i></label><input value=""></div><div class="f"><label>Correo del inquilino</label><input placeholder="Opcional, solo contacto"></div><div class="f"><label>Canon mensual <i>*</i></label><input value=""></div><div class="f"><label>Depósito de garantía <i>*</i></label><input value="700,00"><span class="hint">Solo en arrendamiento; no suma a ingresos</span></div>`}
    <div class="f full"><label>Cláusulas clave <i>*</i></label><textarea rows="2">Terminación anticipada con 30 días de aviso.</textarea></div>
    <div class="full" style="display:flex;justify-content:flex-end;gap:8px"><button class="btn pri">Guardar contrato</button></div></div></div></div>` : "";
   const contratos = `<table><thead><tr><th>Contrato</th><th>Tipo</th><th>Inicio</th><th>Vencimiento</th><th>Contraparte</th><th>Condición</th><th>Vigencia</th><th></th></tr></thead><tbody>
@@ -281,9 +290,9 @@ function vCartera(){
    </tbody></table>${formC}`;
   const props = `<table><thead><tr><th>Propietario</th><th>Puede cerrar el mes</th></tr></thead><tbody>${p.prop.map(n=>`<tr><td>${n}</td><td><span class="b b-ok">Sí</span></td></tr>`).join("")}</tbody></table><p class="muted small">Una propiedad puede tener varios propietarios y cualquiera de ellos ejecuta el cierre (CR-06).</p>`;
   return `<div class="md"><div class="card list"><div style="padding:10px 14px;border-bottom:1px solid #edf0f5"><input class="search" placeholder="Buscar por código o nombre"></div>
-   <div class="filters">${["todas","Tradicional","Temporal"].map(f=>`<span class="chip ${S.mod===f?"on":""}" onclick="set('mod','${f}')">${f==="todas"?"Todas":f}</span>`).join("")}<span class="muted small" style="margin-left:auto;align-self:center">${list.length} de 10</span></div>${items}</div>
+   <div class="filters">${["todas","Tradicional","Temporal"].map(f=>`<span class="chip ${S.mod===f?"on":""}" onclick="set('mod','${f}')">${f==="todas"?"Todas":f}</span>`).join("")}<span class="muted small" style="margin-left:auto;align-self:center">${list.length} de 10</span><button class="btn sm pri" onclick="S.pmode='nuevo';go('#propiedad')">+ Propiedad</button></div>${items}</div>
    <div>${err}${alertaC}<div class="card"><div class="dh"><div><h2>${p.nm}</h2><div class="muted small">${p.id} · ${p.dir}</div><div style="margin-top:6px;display:flex;gap:4px"><span class="b ${bM(p.mod)}">${p.mod}</span><span class="b ${bE(p.est)}">${p.est}</span></div></div>
-   <div class="acts"><button class="btn" onclick="openDrawer('${p.id}')">Respaldos PDF</button><button class="btn">Editar ficha</button><button class="btn pri" onclick="S.tab='contratos';S.contrato=true;render()">Registrar contrato</button></div></div>
+   <div class="acts"><button class="btn" onclick="openDrawer('${p.id}')">Respaldos PDF</button><button class="btn" onclick="S.pmode='editar';S.sel='${p.id}';go('#propiedad')">Editar ficha</button><button class="btn pri" onclick="S.tab='contratos';S.contrato=true;render()">Registrar contrato</button></div></div>
    <div class="kpis" style="padding:14px 16px 0;margin-bottom:0">
     <div class="kpi"><span>Contrato</span><b><span class="b ${bV(p.c.vig)}">${p.c.vig}</span></b><small>${p.c.id} · hasta ${p.c.fin}</small></div>
     <div class="kpi"><span>Condición pactada</span><b>${p.c.pct}</b><small>${p.c.tipo}</small></div>
@@ -308,13 +317,22 @@ function vInventario(){
    <div class="f"><label>Responsable <i>*</i></label><input value="Andes Rentals (administrador externo)"><span class="hint">Propuesto según la modalidad</span></div>
    <div class="f full"><label>Observación <i>*</i></label><textarea rows="2">Huésped reportó pantalla rayada al salir</textarea></div>
    <div class="full" style="text-align:right"><button class="btn pri">Registrar novedad</button></div></div>`;
+  const formItem = `<div class="bd" style="background:#f7faff;border-bottom:1px solid #e1e6ee"><div class="form" style="grid-template-columns:2fr 1fr 1fr 1fr">
+   <div class="f"><label>Descripción <i>*</i></label><input value="Juego de toallas"></div>
+   <div class="f"><label>Categoría <i>*</i></label><select><option>Lencería</option><option>Muebles</option><option>Electrodomésticos</option><option>Electrónica</option><option>Menaje</option></select></div>
+   <div class="f"><label>Cantidad <i>*</i></label><input value="2"></div>
+   <div class="f"><label>Precio unitario <i>*</i></label><input value="45,00"></div>
+   <div class="f"><label>Estado de conservación <i>*</i></label><select><option>Nuevo</option><option>Bueno</option><option>Regular</option><option>Dañado</option><option>Dado de baja</option></select></div>
+   <div class="f"><label>Fecha de registro <i>*</i></label><input value="05/12/2026"></div>
+   <div class="f" style="grid-column:span 2"><label>Observaciones</label><input placeholder="Opcional"></div>
+   <div style="grid-column:1/-1;display:flex;align-items:center;gap:10px"><span class="muted small">Subtotal 2 × 45,00 = <b>90,00</b>; suma al equipamiento activo (RF-09)</span><button class="btn pri" style="margin-left:auto">Guardar ítem</button></div></div></div>`;
   return sel + (e==="error"?ban("err","No se guardó la novedad","El monto de pérdida debe ser mayor que 0. Corrija el campo marcado."):"")
    + (e==="alerta"?ban("warn","1 ítem en estado Dañado","El televisor sigue sumando al equipamiento activo hasta que se repare o se dé de baja."):"")
    + `<div class="kpis"><div class="kpi"><span>Valor del equipamiento activo</span><b>${m(total)}</b><small>Σ cantidad × precio unitario, sin dados de baja (RF-09)</small></div>
    <div class="kpi"><span>Ítems activos</span><b>${act.length}</b><small>de ${INV.length} registrados</small></div>
    <div class="kpi"><span>Dados de baja</span><b>${INV.length-act.length}</b><small>no suman al valor</small></div>
    <div class="kpi"><span>Pérdidas registradas</span><b>${m(perd)}</b><small>${NOV.length} novedades</small></div></div>
-   <div class="card" style="margin-bottom:16px"><div class="hd"><h3>Inventario valorado</h3><button class="btn sm pri">Agregar ítem</button></div>
+   <div class="card" style="margin-bottom:16px"><div class="hd"><h3>Inventario valorado</h3><button class="btn sm pri" onclick="set('item',!S.item)">${S.item?"Cerrar formulario":"Agregar ítem"}</button></div>${S.item?formItem:""}
    <table><thead><tr><th>Descripción</th><th>Categoría</th><th class="n">Cant.</th><th class="n">Precio unit.</th><th class="n">Subtotal</th><th>Estado</th><th>Fecha</th><th>Observaciones</th></tr></thead><tbody>${rows}</tbody>
    <tfoot><tr><td colspan="4">Equipamiento activo</td><td class="n">${m(total)}</td><td colspan="3"></td></tr></tfoot></table></div>
    <div class="card"><div class="hd"><h3>Novedades: daños y pérdidas</h3><button class="btn sm" onclick="set('nov',!S.nov)">${S.nov?"Cerrar formulario":"Registrar novedad"}</button></div><div class="bd">
@@ -325,10 +343,11 @@ function vInventario(){
 function vMovimientos(){
   const e = S.estado;
   const cerrado = e==="alerta";
-  const head = `<div class="row" style="align-items:center;margin-bottom:14px"><div class="f" style="flex-direction:row;align-items:center;gap:8px"><label>Propiedad</label><select><option>P-01 · Departamento La Carolina (Temporal)</option></select></div><div class="f" style="flex-direction:row;align-items:center;gap:8px"><label>Periodo</label><select><option>${cerrado?"Octubre 2026":"Noviembre 2026"}</option></select></div>
+  const head = `<div class="row" style="align-items:center;margin-bottom:14px"><div class="f" style="flex-direction:row;align-items:center;gap:8px"><label>Propiedad</label><select onchange="set('mprop',this.value)"><option value="P-01" ${S.mprop==="P-01"?"selected":""}>P-01 · Departamento La Carolina (Temporal)</option><option value="P-04" ${S.mprop==="P-04"?"selected":""}>P-04 · Departamento Quicentro (Tradicional)</option></select></div><div class="f" style="flex-direction:row;align-items:center;gap:8px"><label>Periodo</label><select><option>${cerrado?"Octubre 2026":"Noviembre 2026"}</option></select></div>
    <span class="b ${cerrado?"b-mut":"b-ok"}">${cerrado?"Cerrado":"Abierto"}</span><div style="margin-left:auto"><button class="btn pri" ${cerrado?"disabled":""} onclick="set('mov',!S.mov)">Registrar movimiento</button></div></div>`;
   if(e==="vacio") return head + `<div class="card"><div class="empty"><b>Sin movimientos en noviembre 2026</b>Registre el canon o el ingreso bruto del mes y los egresos con su comprobante. Cada movimiento exige su archivo (RF-13).<br><button class="btn pri">Registrar movimiento</button></div></div>`;
-  const ingT = MOV.ing.reduce((s,x)=>s+x.m,0), com = 250, egrOp = MOV.egr.filter(x=>!x.liq).reduce((s,x)=>s+x.m,0);
+  const MV = S.mprop==="P-04" ? MOV4 : MOV;
+  const ingT = MV.ing.reduce((s,x)=>s+x.m,0), com = S.mprop==="P-04" ? 0 : 250, egrOp = MV.egr.filter(x=>!x.liq).reduce((s,x)=>s+x.m,0);
   const r = (t, a, b, mm, est, comp, warn) => `<tr><td>${t}</td><td>${a}</td><td><span class="b ${est==="Pagado"||est==="Registrado"?"b-ok":est==="Retenido"?"b-info":"b-warn"}">${est}</span></td><td>${comp?`<a onclick="openDrawer('P-01')" style="cursor:pointer">${comp}</a>`:""}</td><td class="amt">${mm}</td><td>${b}</td></tr>`;
   const form = (S.mov||e==="error") ? `<div class="card" style="margin-bottom:16px;border-color:#bcd3f6"><div class="hd"><h3>Registrar movimiento</h3><button class="btn sm" onclick="set('mov',false)">Cancelar</button></div><div class="bd"><div class="form" style="grid-template-columns:repeat(3,1fr)">
    <div class="f"><label>Naturaleza <i>*</i></label><select><option>Egreso operativo</option><option>Ingreso</option><option>Depósito de garantía</option></select></div>
@@ -341,11 +360,11 @@ function vMovimientos(){
   const out = head + (e==="error"?ban("err","No se guardó el egreso","Todo ingreso o egreso necesita su comprobante adjunto (RF-13)."):"")
    + (cerrado?ban("info","Periodo cerrado: solo lectura","Octubre 2026 lo cerró Fernando Chicaiza el 10&#x2F;11&#x2F;2026 a las 09:14. No admite registrar, modificar ni eliminar movimientos (RN-12).",`<button class="btn sm" onclick="openDrawer('P-01','hist')">Ver bitácora</button>`):"")
    + form
-   + `<div class="kpis"><div class="kpi"><span>Ingresos brutos del mes</span><b>${m(ingT)}</b><small>Garantías aparte</small></div><div class="kpi"><span>Comisión del administrador</span><b>${m(com)}</b><small>Desde la liquidación</small></div><div class="kpi"><span>Egresos operativos</span><b>${m(egrOp)}</b><small>Servicios, alícuotas, mantenimiento</small></div><div class="kpi"><span>Utilidad neta mensual</span><b>${m(ingT-com-egrOp)}</b><small>RN-10</small></div></div>
+   + `<div class="kpis"><div class="kpi"><span>Ingresos brutos del mes</span><b>${m(ingT)}</b><small>Garantías aparte</small></div><div class="kpi"><span>Comisión del administrador</span><b>${m(com)}</b><small>${com?"Desde la liquidación":"0 en renta tradicional (RN-10)"}</small></div><div class="kpi"><span>Egresos operativos</span><b>${m(egrOp)}</b><small>Servicios, alícuotas, mantenimiento</small></div><div class="kpi"><span>Utilidad neta mensual</span><b>${m(ingT-com-egrOp)}</b><small>RN-10</small></div></div>
    <div class="card ledger"><table><thead><tr><th>Concepto</th><th>Fecha / vencimiento</th><th>Estado</th><th>Comprobante</th><th class="n">Monto</th><th></th></tr></thead><tbody>
-   <tr class="sec"><td colspan="6">Ingresos</td></tr>${MOV.ing.map(x=>r(x.t,x.f,"",m(x.m),x.est,x.comp)).join("")}
-   <tr class="sec"><td colspan="6">Egresos</td></tr>${MOV.egr.map(x=>r(x.t + (x.liq?' <span class="b b-tmp">Liquidación</span>':""),x.v,x.est==="Pendiente"&&!cerrado?`<button class="btn sm" onclick="openPago()">Registrar pago</button>`:"","− "+m(x.m),cerrado?"Pagado":x.est,x.liq?"":x.comp)).join("")}
-   <tr class="sec"><td colspan="6">Depósitos de garantía · no suman a ingresos (RF-11)</td></tr>${MOV.dep.map(x=>r(x.t,x.f,"",m(x.m),x.est,"")).join("")}
+   <tr class="sec"><td colspan="6">Ingresos</td></tr>${MV.ing.map(x=>r(x.t,x.f,"",m(x.m),x.est,x.comp)).join("")}
+   <tr class="sec"><td colspan="6">Egresos</td></tr>${MV.egr.map(x=>r(x.t + (x.liq?' <span class="b b-tmp">Liquidación</span>':""),x.v,x.est==="Pendiente"&&!cerrado?`<button class="btn sm" onclick="openPago()">Registrar pago</button>`:"","− "+m(x.m),cerrado?"Pagado":x.est,x.liq?"":x.comp)).join("")}
+   <tr class="sec"><td colspan="6">Depósitos de garantía · no suman a ingresos (RF-11)</td></tr>${MV.dep.length?MV.dep.map(x=>r(x.t,x.f,x.est==="Retenido"&&!cerrado?`<button class="btn sm" onclick="openDevol()">Registrar devolución</button>`:"",m(x.m),x.est,x.comp||"")).join(""):`<tr><td colspan="6" class="muted small">No aplica: la garantía solo existe en contratos de arrendamiento (renta tradicional).</td></tr>`}
    </tbody><tfoot><tr><td colspan="4">Utilidad neta mensual = ${m(ingT)} − ${m(com)} − ${m(egrOp)}</td><td class="n">${m(ingT-com-egrOp)}</td><td></td></tr></tfoot></table></div>`
   return cerrado ? out.replace(/(\d\d)\/11\/2026/g,"$1/10/2026").replace(/(\d\d)\/12\/2026/g,"$1/11/2026").replace(/_nov/g,"_oct") : out;
 }
@@ -380,16 +399,18 @@ function vReportes(){
   const e = S.estado;
   const filt = `<div class="card" style="margin-bottom:16px"><div class="bd row" style="align-items:flex-end;flex-wrap:wrap">
    <div class="f"><label>Propiedad</label><select><option>P-01 · Departamento La Carolina</option><option>Consolidado del portafolio</option></select></div>
-   <div class="f"><label>Modalidad</label><select><option>Todas</option></select></div>
-   <div class="f ${e==="error"?"bad":""}"><label>Desde</label><input value="${e==="error"?"01/2024":"08/2026"}"></div><div class="f ${e==="error"?"bad":""}"><label>Hasta</label><input value="11/2026">${e==="error"?'<span class="msg">Máximo 24 meses</span>':""}</div>
+   <div class="f"><label>Periodo</label><select onchange="set('rper',this.value)"><option value="mensual" ${S.rper==="mensual"?"selected":""}>Mensual</option><option value="anual" ${S.rper==="anual"?"selected":""}>Anual</option></select></div>
+   <div class="f"><label>Modalidad</label><select><option>Todas</option><option>Tradicional</option><option>Temporal</option></select></div>
+   <div class="f ${e==="error"?"bad":""}"><label>Desde</label><input value="${e==="error"?"01/2024":S.rper==="anual"?"2025":"08/2026"}"></div><div class="f ${e==="error"?"bad":""}"><label>Hasta</label><input value="${S.rper==="anual"?"2026":"11/2026"}">${e==="error"?'<span class="msg">Máximo 24 meses</span>':""}</div>
    <button class="btn pri">Consultar</button><div style="margin-left:auto;display:flex;gap:6px"><button class="btn" ${e!=="normal"&&e!=="alerta"?"disabled":""}>Exportar PDF</button><button class="btn" ${e!=="normal"&&e!=="alerta"?"disabled":""}>Excel / CSV</button></div></div></div>`;
   if(e==="vacio") return filt + `<div class="card"><div class="empty"><b>Sin datos para el rango elegido</b>No hay movimientos registrados entre esas fechas. Amplíe el rango o elija otra propiedad.</div></div>`;
   if(e==="error") return ban("err","No se generó el reporte","El rango supera 24 meses (400). Acorte el periodo para consultar o exportar.") + filt;
-  const D = [["Ago",1340,335,95],["Sep",1180,295,102],["Oct",920,230,98],["Nov",1000,250,100]];
-  const mx = 1400;
+  const anual = S.rper==="anual";
+  const D = anual ? [["2025",11800,2950,1150],["2026*",12400,3100,1180]] : [["Ago",1340,335,95],["Sep",1180,295,102],["Oct",920,230,98],["Nov",1000,250,100]];
+  const mx = anual ? 13000 : 1400;
   const chart = `<div class="chart">${D.map(d=>`<div class="g"><i style="height:${d[1]/mx*100}%;background:#1d5fbf"></i><i style="height:${(d[2]+d[3])/mx*100}%;background:#c2570c"></i><i style="height:${(d[1]-d[2]-d[3])/mx*100}%;background:#2e7d32"></i><em>${d[0]}</em></div>`).join("")}</div>
    <div class="leg" style="margin-top:28px"><span><i style="background:#1d5fbf"></i>Ingresos brutos</span><span><i style="background:#c2570c"></i>Comisión + egresos</span><span><i style="background:#2e7d32"></i>Utilidad neta</span></div>`;
-  const tbl = `<table><thead><tr><th>Mes</th><th class="n">Ingresos</th><th class="n">Comisión</th><th class="n">Egresos op.</th><th class="n">Utilidad neta</th><th>Estado</th></tr></thead><tbody>${D.map((d,i)=>`<tr><td>${d[0]} 2026</td><td class="n">${m(d[1])}</td><td class="n">${m(d[2])}</td><td class="n">${m(d[3])}</td><td class="n"><b>${m(d[1]-d[2]-d[3])}</b></td><td><span class="b ${i<3?"b-mut":"b-ok"}">${i<3?"Cerrado":"Abierto"}</span></td></tr>`).join("")}</tbody></table>`;
+  const tbl = `<table><thead><tr><th>${anual?"Año":"Mes"}</th><th class="n">Ingresos</th><th class="n">Comisión</th><th class="n">Egresos op.</th><th class="n">Utilidad neta</th><th>Estado</th></tr></thead><tbody>${D.map((d,i)=>`<tr><td>${anual?d[0]:d[0]+" 2026"}</td><td class="n">${m(d[1])}</td><td class="n">${m(d[2])}</td><td class="n">${m(d[3])}</td><td class="n"><b>${m(d[1]-d[2]-d[3])}</b></td><td><span class="b ${(anual?i<1:i<3)?"b-mut":"b-ok"}">${anual?(i<1?"Cerrado":"En curso"):(i<3?"Cerrado":"Abierto")}</span></td></tr>`).join("")}</tbody></table>`;
   const puede = S.rol!=="Contador";
   const cierre = `<div class="card"><div class="hd"><h3>Cierre de noviembre 2026</h3><span class="b b-ok">Abierto</span></div><div class="bd">
    <div class="chk"><span class="ok">✓</span>Ingreso bruto e informe registrados</div>
@@ -399,7 +420,7 @@ function vReportes(){
    <p class="muted small">Para cerrar deben estar pagados los servicios básicos y, en renta temporal, la comisión (RN-12). El cierre bloquea el mes y registra quién y cuándo.</p>
    ${puede?`<button class="btn pri" disabled style="width:100%">Cerrar mes · 2 pendientes</button>`:`<p class="small" style="color:#7a5208">El Contador/Asistente consulta el estado; el cierre lo ejecuta un propietario.</p>`}</div></div>`;
   return (e==="alerta"?ban("warn","Cierre pendiente: octubre 2026 de P-06 Casa Conocoto","Ya pasó el día 15 y el mes sigue abierto. El sistema no lo cierra solo; puede cerrarlo ahora (RF-22).",`<button class="btn sm">Revisar octubre</button>`):"") + filt
-   + `<div style="display:grid;grid-template-columns:1fr 340px;gap:16px"><div class="card"><div class="hd"><h3>Utilidad neta mensual · P-01</h3><span class="muted small">Mismos valores que la exportación</span></div><div class="bd">${chart}</div>${tbl}</div>${cierre}</div>`;
+   + `<div style="display:grid;grid-template-columns:1fr 340px;gap:16px"><div class="card"><div class="hd"><h3>Utilidad neta ${anual?"anual":"mensual"} · P-01</h3><span class="muted small">Mismos valores que la exportación</span></div><div class="bd">${chart}</div>${tbl}${anual?'<p class="muted small" style="padding:0 16px 10px">* 2026 suma enero a noviembre; diciembre sigue abierto.</p>':""}</div>${cierre}</div>`;
 }
 /* ---------- PANT-07 avisos ---------- */
 function vAvisos(){
@@ -455,6 +476,157 @@ function openPago(){
    <button class="btn pri">Marcar como pagado</button></div></div>`;
   $("#drawer").classList.add("on"); $("#scrim").classList.add("on");
 }
+/* ---------- PANT-09 registro de propiedad ---------- */
+function sec(n, t, body, extra){ return `<div class="card" style="margin-bottom:14px"><div class="hd"><h3>${n} · ${t}</h3>${extra||""}</div><div class="bd">${body}</div></div>`; }
+function fld(label, val, req, opt){ opt = opt || {}; return `<div class="f ${opt.bad?"bad":""} ${opt.full?"full":""}"><label>${label}${req?" <i>*</i>":""}</label>${opt.html || `<input value="${val}" ${opt.dis?"disabled":""} placeholder="${opt.ph||""}">`}${opt.bad?`<span class="msg">${opt.bad}</span>`:opt.hint?`<span class="hint">${opt.hint}</span>`:""}</div>`; }
+function vPropiedad(){
+  const e = S.estado;
+  const nuevo = S.pmode==="nuevo" || e==="vacio" || e==="error";
+  const p = e==="alerta" ? PROPS[0] : PROPS.find(x=>x.id===S.sel && x.c.vig!=="Vigente") || PROPS[5];
+  const v = x => nuevo ? "" : x;
+  const err = e==="error";
+  const bloqueada = !nuevo && p.c.vig==="Vigente";
+  const cambio = !nuevo && !bloqueada;
+  const mod = nuevo ? "" : p.mod;
+  const chip = (t, on, dis) => `<label class="chip ${on?"on":""}" style="padding:6px 14px;${dis?"opacity:.5;cursor:not-allowed":""}"><input type="radio" name="mod" ${on?"checked":""} ${dis?"disabled":""} style="display:none">${t}</label>`;
+  const head = `<div class="row" style="align-items:center;margin-bottom:14px"><a href="#cartera" class="small">← Volver a la cartera</a><span class="muted small">${nuevo?"Nueva propiedad":"Editando "+p.id+" · "+p.nm}</span><div style="margin-left:auto;display:flex;gap:8px"><button class="btn" onclick="go('#cartera')">Cancelar</button><button class="btn pri">${nuevo?"Registrar propiedad":"Guardar cambios"}</button></div></div>`;
+  const b1 = `<div class="form" style="grid-template-columns:140px 1fr">
+    ${fld("Código", nuevo?(err?"P-06":"P-11"):p.id, true, {bad: err?"Ya existe una propiedad con el código P-06":"", hint: nuevo?"Siguiente código libre":""})}
+    ${fld("Nombre", v(p.nm), true, {ph:"Ej.: Departamento La Carolina"})}
+    ${fld("Dirección", v(p.dir), true, {full:true, ph:"Calle, número y sector"})}</div>`;
+  let modHtml = `<div style="display:flex;gap:8px">${chip("Tradicional (renta fija)", cambio ? false : mod==="Tradicional", bloqueada)}${chip("Temporal (Airbnb / Booking)", cambio ? true : mod==="Temporal", bloqueada)}</div>`;
+  const b2 = `<div class="form">
+    ${fld("Modalidad de renta", "", true, {html: modHtml, full:true})}
+    ${bloqueada?`<div class="full lock">&#128274; <span><b>No se puede cambiar la modalidad:</b> el contrato ${p.c.id} sigue vigente hasta ${p.c.fin}. Registre primero su conclusión (RF-03, RN-06).</span></div>`:""}
+    ${cambio?`<div class="full" style="border:1px solid #bcd3f6;background:#f5f9ff;border-radius:8px;padding:12px">
+      <div class="small" style="margin-bottom:8px"><b>Cambio de modalidad: Tradicional → Temporal.</b> El contrato anterior ${p.c.id} está <span class="b b-err">${p.c.vig}</span> desde el ${p.c.fin}, así que el cambio está permitido.</div>
+      <div class="form">${fld("Fecha de conclusión del contrato", p.c.fin, true)}${fld("Fecha efectiva del cambio", "01/12/2026", true)}
+      ${fld("Cláusulas aplicables a la conclusión", "", true, {full:true, html:`<textarea rows="2">Inquilino entregó el inmueble el 31/10/2026; garantía devuelta según cláusula 8.</textarea>`})}</div>
+      <div class="muted small" style="margin-top:6px">El cambio se guarda en el historial de modalidad y no borra los contratos anteriores.</div></div>`:""}
+    ${fld("Estado", "", true, {html:`<select>${["Disponible","Ocupada","En mantenimiento / No disponible"].map(o=>`<option ${(!nuevo&&p.est===o)||(nuevo&&o==="Disponible")?"selected":""}>${o}</option>`).join("")}</select>`})}
+    ${fld("Condición de amoblado", "", true, {html:`<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" ${!nuevo&&p.amob?"checked":""}> Amoblada: llevará inventario valorado (RN-08)</label>`})}</div>`;
+  const b3 = `<div class="form" style="grid-template-columns:repeat(3,1fr)">
+    ${fld("Metros cuadrados", nuevo?(err?"0":""):String(p.m2), true, {bad: err?"Debe ser mayor que 0":"", ph:"m²"})}
+    ${fld("Espacios", v(String(p.esp)), true)}${fld("Habitaciones", v(String(p.hab)), true)}
+    ${fld("Tipo de cerraduras", v(p.cer), true, {full:true, ph:"Ej.: electrónica con código"})}
+    ${fld("Infraestructura", "", true, {full:true, html:`<textarea rows="2" placeholder="Ascensor, parqueadero, jardín…">${v(p.inf)}</textarea>`})}</div>`;
+  const owners = nuevo ? (err?[]:["Fernando Chicaiza"]) : p.prop;
+  const b4 = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${owners.map(n=>`<span class="chip on" style="padding:4px 10px">${n} &nbsp;✕</span>`).join("")}
+    <select style="border:1px solid #cfd6e2;border-radius:6px;padding:5px 8px"><option>+ Agregar propietario…</option><option>Fernando Chicaiza</option><option>Rosa Sambachi</option></select></div>
+    ${err?'<div class="f bad" style="margin-top:6px"><span class="msg">Asigne al menos un propietario</span></div>':'<p class="muted small" style="margin:8px 0 0">Una propiedad puede tener varios propietarios; cualquiera de ellos ve sus datos y puede cerrar el mes (CR-06).</p>'}`;
+  const side = nuevo ? `<div class="card"><div class="hd"><h3>Después de registrarla</h3></div><div class="bd small">
+     <div class="chk"><span class="muted">1</span>Registrar el contrato notariado en la ficha (PANT-02)</div>
+     <div class="chk"><span class="muted">2</span>Si es amoblada, cargar su inventario (PANT-03)</div>
+     <div class="chk"><span class="muted">3</span>Registrar los movimientos del mes (PANT-04)</div>
+     <p class="muted" style="margin:8px 0 0">El portafolio inicia con 10 propiedades y admite nuevas adquisiciones (RN-03).</p></div></div>`
+   : `<div class="card" style="margin-bottom:14px"><div class="hd"><h3>Historial de modalidad</h3></div><div class="bd"><div class="tl">
+       ${cambio?`<div class="ev"><b>Temporal (pendiente de guardar)</b><span>desde 01/12/2026</span></div>`:""}
+       <div class="ev ${cambio?"g":""}"><b>${p.mod}</b><span>desde ${p.c.ini}</span></div></div></div></div>
+     <div class="card" style="border-color:#f3b9b9"><div class="hd"><h3 style="color:#b42f2f">Eliminar propiedad</h3></div><div class="bd small">
+       <p style="margin:0 0 10px">${p.id} tiene contratos y movimientos registrados, así que no se borra: se marca como inactiva y su historial se conserva.</p>
+       <button class="btn dan" style="width:100%">Marcar como inactiva</button>
+       <p class="muted" style="margin:8px 0 0">Solo una propiedad sin historial se elimina por completo.</p></div></div>`;
+  return head + (err?ban("err","No se guardó la propiedad","Corrija los 3 campos marcados."):"")
+   + (e==="vacio"?ban("info","Nueva propiedad","Los campos con * son obligatorios. El registro completo toma menos de 3 minutos (RNF-05)."):"")
+   + `<div style="display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start"><div>
+   ${sec(1,"Identificación",b1)}${sec(2,"Modalidad, estado y amoblado",b2)}${sec(3,"Características (RN-03)",b3)}${sec(4,"Propietarios",b4)}</div><div>${side}</div></div>`;
+}
+/* ---------- PANT-10 usuarios y propietarios ---------- */
+const USERS = [
+ {id:"u1", n:"Fernando Chicaiza", u:"fchicaiza", r:"Propietario", est:"Activo", ult:"05/12/2026 08:12"},
+ {id:"u2", n:"Rosa Sambachi", u:"rsambachi", r:"Propietario", est:"Activo", ult:"03/12/2026 19:40"},
+ {id:"u3", n:"Christopher Benavides", u:"cbenavides", r:"Administrador del sistema", est:"Activo", ult:"05/12/2026 09:02"},
+ {id:"u4", n:"Mikael Hidalgo", u:"mhidalgo", r:"Contador / Asistente", est:"Activo", ult:"02/12/2026 16:45"},
+ {id:"u5", n:"Alejandro Rivadeneira", u:"arivadeneira", r:"Contador / Asistente", est:"Bloqueado", ult:"05/12/2026 13:40"}
+];
+function vUsuarios(){
+  const e = S.estado;
+  const list = e==="vacio" ? USERS.filter(x=>x.r.startsWith("Admin")) : USERS;
+  const u = e==="alerta" ? USERS[4] : (list.find(x=>x.id===S.usel) || list[0]);
+  const bR = r => r.startsWith("Prop") ? "b-ok" : r.startsWith("Admin") ? "b-tmp" : "b-info";
+  const items = list.map(x => `<div class="it ${x.id===u.id?"on":""}" onclick="set('usel','${x.id}')"><div><div class="nm">${x.n}</div><div class="sub">${x.u} · último acceso ${x.ult}</div></div><div>${x.est==="Bloqueado"?'<span class="dot" style="background:#d64545"></span>':""}</div><div class="bs"><span class="b ${bR(x.r)}">${x.r}</span>${x.est==="Bloqueado"?'<span class="b b-err">Bloqueado</span>':""}</div></div>`).join("");
+  const prop = u.r==="Propietario";
+  const owned = PROPS.filter(p => p.prop.includes(u.n)).map(p=>p.id);
+  const err = e==="error";
+  const props = prop ? `<div class="card" style="margin-top:14px"><div class="hd"><h3>Propiedades que gestiona</h3><span class="muted small">${owned.length} de 10 · relación N:M</span></div><div class="bd"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 18px">
+     ${PROPS.map(p=>`<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${owned.includes(p.id)?"checked":""}> ${p.id} · ${p.nm} <span class="muted">${p.prop.length>1?"(copropiedad)":""}</span></label>`).join("")}</div>
+     <p class="muted small" style="margin:10px 0 0">El propietario solo ve y opera estas propiedades (RN-02).</p></div></div>` :
+     `<div class="card" style="margin-top:14px"><div class="bd small muted">${u.r.startsWith("Admin")?"El Administrador del sistema accede a todas las propiedades y registros (RN-02).":"El Contador / Asistente ve e ingresa ingresos y egresos y consulta reportes; no accede a propiedades, contratos ni inventario (RN-02)."}</div></div>`;
+  return (err?ban("err","No se guardó el usuario","El nombre de usuario «fchicaiza» ya existe. Elija otro."):"")
+   + (e==="alerta"?ban("warn","Cuenta bloqueada: "+u.n,"Se bloqueó a las 13:40 tras 5 intentos fallidos y se libera sola a las 13:55. Puede desbloquearla ahora si confirmó que es el usuario.",`<button class="btn sm">Desbloquear</button>`):"")
+   + `<div class="md"><div class="card list"><div style="padding:10px 14px;border-bottom:1px solid #edf0f5;display:flex;gap:8px"><input class="search" placeholder="Buscar usuario"><button class="btn sm pri">+ Usuario</button></div>
+   <div class="filters">${["Todos","Propietarios","Administradores","Contadores"].map((f,i)=>`<span class="chip ${i===0?"on":""}">${f}</span>`).join("")}</div>${items}
+   ${e==="vacio"?'<div class="empty" style="padding:24px"><b>Solo existe el administrador</b>Cree los usuarios de los propietarios y del contador.</div>':""}
+   <div class="small muted" style="padding:10px 14px">Inquilinos y administradores externos no tienen cuenta (RN-01): sus datos se registran en los contratos.</div></div>
+   <div><div class="card"><div class="dh"><div><h2>${u.n}</h2><div class="muted small">${u.u} · último acceso ${u.ult}</div><div style="margin-top:6px;display:flex;gap:4px"><span class="b ${bR(u.r)}">${u.r}</span><span class="b ${u.est==="Activo"?"b-ok":"b-err"}">${u.est}</span></div></div>
+   <div class="acts"><button class="btn">Restablecer contraseña</button><button class="btn dan">Desactivar</button></div></div>
+   <div class="bd"><div class="form">
+     ${fld("Nombre completo", u.n, true)}
+     ${fld("Usuario", err?"fchicaiza":u.u, true, {bad: err?"Ya existe":"", hint:"Con él inicia sesión"})}
+     ${fld("Rol", "", true, {html:`<select>${["Propietario","Administrador del sistema","Contador / Asistente"].map(r=>`<option ${r===u.r?"selected":""}>${r}</option>`).join("")}</select>`, hint:"Define el menú y los permisos (RF-01)"})}
+     ${fld("Estado", "", true, {html:`<select><option ${u.est==="Activo"?"selected":""}>Activo</option><option>Inactivo</option><option ${u.est==="Bloqueado"?"selected":""}>Bloqueado</option></select>`})}
+     <div class="full" style="text-align:right"><button class="btn pri">Guardar cambios</button></div></div></div></div>${props}</div></div>`;
+}
+/* ---------- PANT-11 historial ---------- */
+const HIST = {
+ mov: {h:["Fecha","Propiedad","Modalidad","Concepto","Naturaleza","Monto","Periodo"], r:[
+   ["30/11/2026","P-01 La Carolina","Temporal","Ingreso bruto mensual","Ingreso","1 000,00","Nov · Abierto"],
+   ["10/12/2026","P-01 La Carolina","Temporal","Servicio de administración (25 %)","Egreso","250,00","Nov · Abierto"],
+   ["05/11/2026","P-04 Quicentro","Tradicional","Canon de arrendamiento","Ingreso","700,00","Nov · Abierto"],
+   ["31/10/2026","P-01 La Carolina","Temporal","Ingreso bruto mensual","Ingreso","920,00","Oct · Cerrado"],
+   ["05/10/2026","P-04 Quicentro","Tradicional","Alícuota","Egreso","45,00","Oct · Cerrado"],
+   ["30/09/2026","P-01 La Carolina","Temporal","Ingreso bruto mensual","Ingreso","1 180,00","Sep · Cerrado"]]},
+ con: {h:["Contrato","Propiedad","Tipo","Inicio","Vencimiento","Contraparte","Vigencia"], r:[
+   ["ADM-2026-003","P-01 La Carolina","Administración","01/02/2026","31/01/2027","Andes Rentals","Vigente"],
+   ["ADM-2025-002","P-01 La Carolina","Administración","01/02/2025","31/01/2026","Andes Rentals","Vencido"],
+   ["ARR-2026-002","P-04 Quicentro","Arrendamiento","15/01/2026","14/01/2027","Jorge Almeida","Vigente"],
+   ["ARR-2024-004","P-06 Conocoto","Arrendamiento","01/11/2024","31/10/2026","Luis Vaca","Vencido"],
+   ["ADM-2025-009","P-07 Bellavista","Administración","01/09/2025","30/09/2026","Andes Rentals","Terminado"]]},
+ inv: {h:["Fecha","Propiedad","Ítem","Evento","Monto","Responsable"], r:[
+   ["18/11/2026","P-01 La Carolina","Televisor 50 pulgadas","Daño","160,00","Andes Rentals"],
+   ["20/10/2026","P-01 La Carolina","Microondas","Baja","120,00","Andes Rentals"],
+   ["20/10/2026","P-01 La Carolina","Microondas","Alta (reposición)","135,00","—"],
+   ["14/09/2026","P-04 Quicentro","Lámpara de pie","Daño","40,00","Fernando Chicaiza"]]},
+ rep: {h:["Mes","Propiedad","Ingresos","Comisión","Egresos","Utilidad neta","Estado"], r:[
+   ["Nov 2026","P-01 La Carolina","1 000,00","250,00","100,00","650,00","Abierto"],
+   ["Oct 2026","P-01 La Carolina","920,00","230,00","98,00","592,00","Cerrado"],
+   ["Nov 2026","P-04 Quicentro","700,00","0,00","100,00","600,00","Abierto"],
+   ["Oct 2026","P-04 Quicentro","700,00","0,00","45,00","655,00","Cerrado"]]}
+};
+function vHistorial(){
+  const e = S.estado;
+  const tabs = [["mov","Movimientos"],["con","Contratos"],["inv","Inventario"],["rep","Reportes"]].filter(t => S.rol!=="Contador" || t[0]==="mov" || t[0]==="rep");
+  if(!tabs.find(t=>t[0]===S.htab)) S.htab = tabs[0][0];
+  const H = HIST[S.htab];
+  const err = e==="error";
+  const filt = `<div class="card" style="margin-bottom:14px"><div class="bd row" style="align-items:flex-end;flex-wrap:wrap">
+    <div class="f"><label>Propiedad</label><select><option>Todas</option>${PROPS.map(p=>`<option>${p.id} · ${p.nm}</option>`).join("")}</select></div>
+    <div class="f"><label>Modalidad</label><select><option>Todas</option><option>Tradicional</option><option>Temporal</option></select></div>
+    <div class="f ${err?"bad":""}"><label>Desde</label><input value="${err?"01/12/2026":"01/09/2026"}"></div>
+    <div class="f ${err?"bad":""}"><label>Hasta</label><input value="${err?"01/09/2026":"30/11/2026"}">${err?'<span class="msg">Debe ser posterior a «Desde»</span>':""}</div>
+    <button class="btn pri">Consultar</button><button class="btn">Limpiar filtros</button>
+    <span class="muted small" style="margin-left:auto">RF-20 · filtros por propiedad, modalidad y rango de fechas</span></div></div>`;
+  const th = `<div class="tabs">${tabs.map(([k,l])=>`<a class="${S.htab===k?"on":""}" onclick="set('htab','${k}')">${l}</a>`).join("")}</div>`;
+  if(e==="vacio") return filt + `<div class="card">${th}<div class="empty"><b>Sin resultados</b>No hay registros con esos filtros. Amplíe el rango de fechas o elija «Todas» en propiedad y modalidad.</div></div>`;
+  if(err) return ban("err","No se pudo consultar","El rango de fechas está invertido.") + filt + `<div class="card">${th}<div class="empty">Corrija el rango para ver resultados.</div></div>`;
+  const num = c => /^[\d\s ]+,\d\d$/.test(c);
+  const badge = c => ({"Vigente":"b-ok","Vencido":"b-err","Terminado":"b-mut","Daño":"b-err","Baja":"b-mut","Abierto":"b-ok","Cerrado":"b-mut"}[c]);
+  const cell = c => badge(c) ? `<td><span class="b ${badge(c)}">${c}</span></td>` : /Cerrado$/.test(c) ? `<td><span class="b b-mut">${c}</span></td>` : /Abierto$/.test(c) ? `<td><span class="b b-ok">${c}</span></td>` : `<td class="${num(c)?"n":""}">${c}</td>`;
+  return (e==="alerta"?ban("info","Incluye meses cerrados","Los registros de meses cerrados se muestran en solo lectura (RN-12). Para cambiarlos no hay reapertura: se corrige en el mes abierto."):"") + filt
+   + `<div class="card">${th}<table><thead><tr>${H.h.map((h,i)=>`<th class="${["Monto","Ingresos","Comisión","Egresos","Utilidad neta"].includes(h)?"n":""}">${h}</th>`).join("")}</tr></thead><tbody>${H.r.map(r=>`<tr>${r.map(cell).join("")}</tr>`).join("")}</tbody></table>
+   <div class="row small muted" style="padding:10px 16px;align-items:center"><span>${H.r.length} registros · 01/09/2026 a 30/11/2026</span><span style="margin-left:auto">Página 1 de 1</span></div></div>`;
+}
+function openDevol(){
+  const e = S.estado;
+  $("#drawer").innerHTML = `<div class="dhd"><div style="flex:1"><div class="muted small">Devolución de garantía (CR-01)</div><h3>ARR-2026-002 · P-04 · depósito 700,00</h3></div><button class="btn sm" onclick="closeDrawer()">Cerrar ✕</button></div><div class="dbd"><div class="form" style="grid-template-columns:1fr">
+   <div class="f"><label>Fecha de devolución <i>*</i></label><input value="16/01/2027"></div>
+   <div class="f ${e==="error"?"bad":""}"><label>Monto devuelto <i>*</i></label><input value="${e==="error"?"750,00":"660,00"}">${e==="error"?'<span class="msg">No puede superar el depósito (700,00)</span>':'<span class="hint">Hasta 700,00</span>'}</div>
+   <div class="f"><label>Motivo de la diferencia</label><textarea rows="2">Descuento de 40,00 por la lámpara dañada (novedad del 14/09/2026).</textarea><span class="hint">Obligatorio si devuelve menos que el depósito</span></div>
+   <div class="f"><label>Comprobante de devolución <i>*</i></label><input type="file"><span class="hint">PDF, JPG o PNG, hasta 10 MB</span></div>
+   <p class="muted small" style="margin:0">La devolución cierra el depósito; no es ingreso ni egreso operativo, así que no cambia la utilidad neta (RN-09, RN-10).</p>
+   <button class="btn pri">Registrar devolución</button></div></div>`;
+  $("#drawer").classList.add("on"); $("#scrim").classList.add("on");
+}
 /* ---------- render ---------- */
 function render(){
   const v = route();
@@ -462,12 +634,12 @@ function render(){
   if(v==="login"){ $("#root").innerHTML = vLogin(); return; }
   const allowed = NAV.find(n => n[0]===v && n[2].includes(S.rol));
   if(!allowed){ $("#root").innerHTML = shell("movimientos", ban("err","Sin acceso","Su rol no tiene permiso para esta sección (RN-02).")); return; }
-  const f = {cartera:vCartera, inventario:vInventario, movimientos:vMovimientos, liquidacion:vLiquidacion, reportes:vReportes, avisos:vAvisos}[v];
+  const f = {cartera:vCartera, inventario:vInventario, movimientos:vMovimientos, liquidacion:vLiquidacion, reportes:vReportes, avisos:vAvisos, propiedad:vPropiedad, usuarios:vUsuarios, historial:vHistorial}[v];
   $("#root").innerHTML = shell(v, f());
   const q = new URLSearchParams(location.search);
   if(q.get("drawer") && !S._d){ S._d = 1; openDrawer(q.get("drawer"), q.get("dtab")); }
 }
-(function init(){ const q = new URLSearchParams(location.search); if(q.get("rol")) S.rol = q.get("rol"); if(q.get("estado")) S.estado = q.get("estado"); if(q.get("tab")) S.tab = q.get("tab"); if(q.get("contrato")) S.contrato = true; if(q.get("nov")) S.nov = true; render(); })();
+(function init(){ const q = new URLSearchParams(location.search); if(q.get("rol")) S.rol = q.get("rol"); if(q.get("estado")) S.estado = q.get("estado"); if(q.get("tab")) S.tab = q.get("tab"); if(q.get("contrato")) S.contrato = true; if(q.get("nov")) S.nov = true; ["pmode","usel","htab","mprop","rper"].forEach(k=>{ if(q.get(k)) S[k]=q.get(k); }); if(q.get("item")) S.item = true; render(); })();
 </script>
 </body>
 </html>
