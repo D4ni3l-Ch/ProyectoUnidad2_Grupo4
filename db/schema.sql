@@ -30,7 +30,6 @@ CREATE TABLE propietario (
 -- ---------- Propiedades (RF-02, RF-03) ----------
 CREATE TABLE propiedad (
     id                BIGSERIAL PRIMARY KEY,
-    propietario_id    BIGINT NOT NULL REFERENCES propietario(id) ON DELETE RESTRICT,
     codigo            VARCHAR(30)  NOT NULL UNIQUE,
     tipo              VARCHAR(20)  NOT NULL CHECK (tipo IN ('casa', 'departamento', 'local')),
     metros_cuadrados  NUMERIC(8,2) NOT NULL CHECK (metros_cuadrados > 0),
@@ -43,6 +42,14 @@ CREATE TABLE propiedad (
     estado            VARCHAR(20)  NOT NULL DEFAULT 'disponible'
                       CHECK (estado IN ('disponible', 'ocupada', 'mantenimiento')),
     activa            BOOLEAN      NOT NULL DEFAULT TRUE   -- se inactiva si tiene historial (no se borra)
+);
+
+-- PROPIETARIO gestiona PROPIEDAD es N:M (revisión docente; CR-06): una propiedad
+-- puede tener varios propietarios y un propietario varias propiedades.
+CREATE TABLE propietario_propiedad (
+    propietario_id  BIGINT NOT NULL REFERENCES propietario(id) ON DELETE RESTRICT,
+    propiedad_id    BIGINT NOT NULL REFERENCES propiedad(id) ON DELETE CASCADE,
+    PRIMARY KEY (propietario_id, propiedad_id)
 );
 
 CREATE TABLE historial_modalidad (
@@ -266,6 +273,19 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+CREATE FUNCTION fn_exigir_propietario() RETURNS trigger AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM propietario_propiedad WHERE propiedad_id = NEW.id) THEN
+        RAISE EXCEPTION 'La propiedad % no tiene propietario (participación (1,N))', NEW.id
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE CONSTRAINT TRIGGER trg_propiedad_propietario AFTER INSERT ON propiedad
+    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION fn_exigir_propietario();
+
 CREATE CONSTRAINT TRIGGER trg_contrato_subtipo AFTER INSERT ON contrato
     DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION fn_exigir_subtipo();
 CREATE CONSTRAINT TRIGGER trg_movimiento_subtipo AFTER INSERT ON movimiento
@@ -314,6 +334,11 @@ CREATE TRIGGER trg_liquidacion_periodo_cerrado
 CREATE FUNCTION fn_validar_cierre() RETURNS trigger AS $$
 BEGIN
     IF NEW.estado = 'cerrado' AND OLD.estado = 'abierto' THEN
+        IF NOT EXISTS (SELECT 1 FROM propietario_propiedad pp JOIN propietario p ON p.id = pp.propietario_id
+                       WHERE pp.propiedad_id = NEW.propiedad_id AND p.usuario_id = NEW.cerrado_por) THEN
+            RAISE EXCEPTION 'Solo un propietario de la propiedad puede cerrar el mes (RF-19, CR-06)'
+                USING ERRCODE = 'check_violation';
+        END IF;
         IF EXISTS (SELECT 1 FROM movimiento m JOIN egreso e ON e.movimiento_id = m.id
                    WHERE m.periodo_id = NEW.id
                      AND e.tipo IN ('servicio_basico', 'servicio_administracion')
@@ -333,7 +358,7 @@ CREATE TRIGGER trg_validar_cierre
     FOR EACH ROW EXECUTE FUNCTION fn_validar_cierre();
 
 -- ---------- Índices (solo en claves foráneas y campos de filtro, RNF-06) ----------
-CREATE INDEX ix_propiedad_propietario   ON propiedad (propietario_id);
+CREATE INDEX ix_propiedad_propietarios  ON propietario_propiedad (propiedad_id);
 CREATE INDEX ix_contrato_propiedad_fin  ON contrato (propiedad_id, fecha_fin);
 CREATE INDEX ix_contrato_fin_vigente    ON contrato (fecha_fin) WHERE estado = 'vigente';
 CREATE INDEX ix_crf_inquilino           ON contrato_renta_fija (inquilino_id);
