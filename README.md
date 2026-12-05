@@ -98,7 +98,7 @@ ProyectoUnidad2_Grupo4/
 │   ├── DADS/
 │   │   ├── Grupo4_DADS.pdf             # Documento de Arquitectura y Diseño del Sistema
 │   │   ├── diagramas/                  # DCOMP-01, DD-01, DS-01 y MER-01 (.drawio y .png)
-│   │   └── ui/                         # Prototipos PANT-01 a PANT-06 (.drawio y .png)
+│   │   └── ui/                         # prototipo.html navegable y capturas PANT-01 a PANT-08
 │   └── Cronograma_Gestion_Inmobiliaria_Equipo4.xlsx
 ├── db/
 │   ├── schema.sql                      # Esquema de PostgreSQL 17 (MER-01)
@@ -120,5 +120,7 @@ Cada documento conserva el mismo nombre de archivo; sus versiones están en el h
 | SRS | v2.0 | 02/12/2026 | `srs-v2.0` |
 | DAS | v0.1 | 02/12/2026 | `das-v0.1` |
 | DADS | v0.1 | 02/12/2026 | `dads-v0.1` |
+| DAS | v0.2 | 05/12/2026 | `das-v0.2` |
+| DADS | v0.2 | 05/12/2026 | `dads-v0.2` |
 
 Para ver una versión anterior: `git show srs-v1.0:Docs/SRS/Grupo4_SRS.pdf > Grupo4_SRS_v1.0.pdf` (antes de la reorganización la ruta era `Docs/Grupo4_SRS.pdf`).
