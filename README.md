@@ -1,7 +1,7 @@
 # ProyectoUnidad2_Grupo4
 ## Sistema Web de Gestión Inmobiliaria
 
-**Estado:** En desarrollo (Actividad N.º 1) | **Versión:** 1.0  
+**Estado:** Diseño aprobado; inicia el Incremento 1 | **Documentos vigentes:** SRS v2.1 · DAS v0.3 · DADS v0.4  
 **Modelo de desarrollo:** Incremental Evolutivo  
 **Normativa aplicada:** ISO/IEC/IEEE 12207:2026 | ISO/IEC/IEEE 29148:2018 | ISO/IEC/IEEE 15289:2019
 
@@ -51,7 +51,7 @@ El sistema opera como un **entorno cerrado de uso interno** (sin portal público
 
 ## Roles de Usuario
 
-- **Propietario / Gestor General:** Gestión de sus propias propiedades, consulta de reportes financieros y auditoría de utilidades.
+- **Propietario / Gestor General:** Gestión de sus propias propiedades, consulta de reportes financieros y cierre de mes. Una propiedad puede tener varios propietarios; cualquiera de ellos puede cerrar el mes.
 - **Administrador del Sistema:** Control operativo integral sobre todas las propiedades, contratos en PDF, inventario valorizado y registros del portafolio.
 - **Asistente / Contador:** Registro y validación de facturas de ingresos y egresos, comprobantes, liquidación de comisiones y consulta de reportes contables.
 
@@ -63,8 +63,10 @@ El sistema opera como un **entorno cerrado de uso interno** (sin portal público
 
 - **Base de Datos:** PostgreSQL 17 (uso estricto de tipos `NUMERIC`/`DECIMAL` para precisión financiera).
 - **Almacenamiento de Archivos:** Volúmenes persistentes en servidor (los archivos `.pdf` no se almacenan como binarios en la base de datos, únicamente sus rutas y metadatos).
-- **Contenerización y Despliegue:** Docker y Docker Compose sobre servidor VPS Ubuntu Server (DigitalOcean).
-- **Diseño UI/UX:** Figma.
+- **Frontend:** Vue 3 + Vite servido por Nginx.
+- **Backend:** Django 5 + Django REST Framework + Gunicorn (API REST en `/api/`).
+- **Contenerización y Despliegue:** Docker Compose con tres contenedores (frontend, backend y db) sobre un VPS Ubuntu Server 22.04 (DigitalOcean); Apache2 publica el sistema con HTTPS como proxy inverso hacia `127.0.0.1:8080`.
+- **Diseño UI/UX:** prototipo navegable en HTML (`Docs/DADS/ui/prototipo.html`).
 - **Control de Versiones:** Git y GitHub.
 
 ---
@@ -97,11 +99,11 @@ ProyectoUnidad2_Grupo4/
 │   │       └── conceptual/             # DAS-02 (modelo entidad-relación)
 │   ├── DADS/
 │   │   ├── Grupo4_DADS.pdf             # Documento de Arquitectura y Diseño del Sistema
-│   │   ├── diagramas/                  # DCOMP-01, DD-01, DS-01 y MER-01 (.drawio y .png)
-│   │   └── ui/                         # prototipo.html navegable y capturas PANT-01 a PANT-08
+│   │   ├── diagramas/                  # DCOMP-01, DD-01, DS-01, MER-01 y MLD-01 (.drawio y .png)
+│   │   └── ui/                         # prototipo.html navegable y capturas PANT-01 a PANT-11
 │   └── Cronograma_Gestion_Inmobiliaria_Equipo4.xlsx
 ├── db/
-│   ├── schema.sql                      # Esquema de PostgreSQL 17 (MER-01)
+│   ├── schema.sql                      # Esquema de PostgreSQL 17 (MER-01 y MLD-01)
 │   └── pruebas_schema.sql              # Pruebas de restricciones del esquema
 ├── Evidencias/                         # Evidencias de las actividades
 └── README.md
@@ -122,5 +124,11 @@ Cada documento conserva el mismo nombre de archivo; sus versiones están en el h
 | DADS | v0.1 | 02/12/2026 | `dads-v0.1` |
 | DAS | v0.2 | 05/12/2026 | `das-v0.2` |
 | DADS | v0.2 | 05/12/2026 | `dads-v0.2` |
+| DADS | v0.3 | 05/12/2026 | `dads-v0.3` |
+| SRS | v2.1 | 08/12/2026 | `srs-v2.1` |
+| DAS | v0.3 | 08/12/2026 | `das-v0.3` |
+| DADS | v0.4 | 08/12/2026 | `dads-v0.4` |
+
+Las versiones SRS v2.1, DAS v0.3 y DADS v0.4 recogen las solicitudes de cambio CR-01 a CR-06, aprobadas por la Ing. Eleana Jerez por indicación verbal del 08/12/2026 y registradas por el equipo.
 
 Para ver una versión anterior: `git show srs-v1.0:Docs/SRS/Grupo4_SRS.pdf > Grupo4_SRS_v1.0.pdf` (antes de la reorganización la ruta era `Docs/Grupo4_SRS.pdf`).

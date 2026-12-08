@@ -211,6 +211,7 @@ const AVISOS = [
 ];
 /* ---------- utilidades ---------- */
 const $ = s => document.querySelector(s);
+const VIS = () => PROPS.filter(p => S.rol!=="Propietario" || p.prop.includes(USR.Propietario));  /* RN-02: el Propietario solo ve sus propiedades */
 const m = n => { const neg = n < 0; let [e, d] = Math.abs(n).toFixed(2).split("."); e = e.replace(/\B(?=(\d{3})+(?!\d))/g, " "); return (neg ? "−" : "") + e + "," + d; };
 const bE = e => ({"Ocupada":"b-ok","Disponible":"b-info","En mantenimiento":"b-warn"}[e] || "b-mut");
 const bV = v => ({"Vigente":"b-ok","Vencido":"b-err","Terminado":"b-mut"}[v]);
@@ -238,7 +239,7 @@ function shell(view, body){
   const item = n => `<a href="#${n[0]}" class="${view===n[0]||(view==="propiedad"&&n[0]==="cartera")?"on":""}"><span>${n[1]}</span>${n[0]==="avisos"&&S.estado!=="vacio"?`<span class="cnt">${AVISOS.length}</span>`:""}</a>`;
   const nav = allowed.filter(n=>!n[3]).map(item).join("") + '<div class="grp">Consulta y administración</div>' + allowed.filter(n=>n[3]==="cons").map(item).join("");
   const t = TITLES[view];
-  return `<div class="app"><aside class="sb"><div class="brand"><b>Gestión Inmobiliaria</b><span>Portafolio · 10 propiedades</span></div>
+  return `<div class="app"><aside class="sb"><div class="brand"><b>Gestión Inmobiliaria</b><span>${S.rol==="Propietario" ? "Mis propiedades · "+VIS().length : "Portafolio · 10 propiedades"}</span></div>
   <nav class="nav"><div class="grp">Operación</div>${nav}</nav>
   <div class="me"><b>${USR[S.rol]}</b>${S.rol==="Contador"?"Contador / Asistente":S.rol==="Administrador"?"Administrador del sistema":"Propietario"} · <a href="#login" style="color:#8fb6ff">Salir</a></div></aside>
   <section class="main"><header class="top"><h1><span class="crumb">${t[1]}</span>${t[0]}</h1>
@@ -265,8 +266,8 @@ function vLogin(){
 function vCartera(){
   const e = S.estado;
   if(e==="vacio") return `<div class="card"><div class="empty"><b>Todavía no hay propiedades en su cartera</b>Registre la primera con su modalidad de renta, estado y características (RF-02).<br><button class="btn pri" onclick="S.pmode='nuevo';S.estado='normal';go('#propiedad')">Registrar propiedad</button></div></div>`;
-  let list = PROPS.filter(p => S.mod==="todas" || p.mod===S.mod);
-  const p = PROPS.find(x => x.id===S.sel) || PROPS[0];
+  let list = VIS().filter(p => S.mod==="todas" || p.mod===S.mod);
+  const p = VIS().find(x => x.id===S.sel) || VIS()[0];
   const items = list.map(x => `<div class="it ${x.id===p.id?"on":""}" onclick="set('sel','${x.id}')"><div><div class="nm">${x.id} · ${x.nm}</div><div class="sub">${x.m2} m² · ${x.hab} hab. · ${x.amob?"Amoblada":"Sin amoblar"}</div></div><div>${(x.alerta||(e==="alerta"&&x.id==="P-01"))?'<span class="dot" title="Aviso pendiente"></span>':""}</div><div class="bs"><span class="b ${bM(x.mod)}">${x.mod}</span><span class="b ${bE(x.est)}">${x.est}</span><span class="b ${bV(x.c.vig)}">Contrato ${x.c.vig.toLowerCase()}</span></div></div>`).join("");
   const err = e==="error" ? ban("err","No se pudo cargar el detalle de "+p.id,"El servidor no respondió. Los datos de la lista pueden estar desactualizados.",`<button class="btn sm" onclick="set('estado','normal')">Reintentar</button>`) : "";
   const alertaC = (e==="alerta" && p.id==="P-01") ? ban("warn","El contrato ADM-2026-003 vence en 5 días","Registre la renovación como un contrato nuevo; el anterior se conserva en el historial (RF-07).",`<button class="btn sm" onclick="S.tab='contratos';S.contrato=true;render()">Registrar renovación</button>`) : (p.alerta ? ban("warn", p.alerta, "Aviso generado 7 días antes del vencimiento (RF-06).", `<button class="btn sm" onclick="openDrawer('${p.id}')">Ver contrato</button>`) : "");
@@ -290,7 +291,7 @@ function vCartera(){
    </tbody></table>${formC}`;
   const props = `<table><thead><tr><th>Propietario</th><th>Puede cerrar el mes</th></tr></thead><tbody>${p.prop.map(n=>`<tr><td>${n}</td><td><span class="b b-ok">Sí</span></td></tr>`).join("")}</tbody></table><p class="muted small">Una propiedad puede tener varios propietarios y cualquiera de ellos ejecuta el cierre (CR-06).</p>`;
   return `<div class="md"><div class="card list"><div style="padding:10px 14px;border-bottom:1px solid #edf0f5"><input class="search" placeholder="Buscar por código o nombre"></div>
-   <div class="filters">${["todas","Tradicional","Temporal"].map(f=>`<span class="chip ${S.mod===f?"on":""}" onclick="set('mod','${f}')">${f==="todas"?"Todas":f}</span>`).join("")}<span class="muted small" style="margin-left:auto;align-self:center">${list.length} de 10</span><button class="btn sm pri" onclick="S.pmode='nuevo';go('#propiedad')">+ Propiedad</button></div>${items}</div>
+   <div class="filters">${["todas","Tradicional","Temporal"].map(f=>`<span class="chip ${S.mod===f?"on":""}" onclick="set('mod','${f}')">${f==="todas"?"Todas":f}</span>`).join("")}<span class="muted small" style="margin-left:auto;align-self:center">${list.length} de ${VIS().length}</span><button class="btn sm pri" onclick="S.pmode='nuevo';go('#propiedad')">+ Propiedad</button></div>${items}</div>
    <div>${err}${alertaC}<div class="card"><div class="dh"><div><h2>${p.nm}</h2><div class="muted small">${p.id} · ${p.dir}</div><div style="margin-top:6px;display:flex;gap:4px"><span class="b ${bM(p.mod)}">${p.mod}</span><span class="b ${bE(p.est)}">${p.est}</span></div></div>
    <div class="acts"><button class="btn" onclick="openDrawer('${p.id}')">Respaldos PDF</button><button class="btn" onclick="S.pmode='editar';S.sel='${p.id}';go('#propiedad')">Editar ficha</button><button class="btn pri" onclick="S.tab='contratos';S.contrato=true;render()">Registrar contrato</button></div></div>
    <div class="kpis" style="padding:14px 16px 0;margin-bottom:0">
@@ -600,7 +601,7 @@ function vHistorial(){
   const H = HIST[S.htab];
   const err = e==="error";
   const filt = `<div class="card" style="margin-bottom:14px"><div class="bd row" style="align-items:flex-end;flex-wrap:wrap">
-    <div class="f"><label>Propiedad</label><select><option>Todas</option>${PROPS.map(p=>`<option>${p.id} · ${p.nm}</option>`).join("")}</select></div>
+    <div class="f"><label>Propiedad</label><select><option>Todas</option>${VIS().map(p=>`<option>${p.id} · ${p.nm}</option>`).join("")}</select></div>
     <div class="f"><label>Modalidad</label><select><option>Todas</option><option>Tradicional</option><option>Temporal</option></select></div>
     <div class="f ${err?"bad":""}"><label>Desde</label><input value="${err?"01/12/2026":"01/09/2026"}"></div>
     <div class="f ${err?"bad":""}"><label>Hasta</label><input value="${err?"01/09/2026":"30/11/2026"}">${err?'<span class="msg">Debe ser posterior a «Desde»</span>':""}</div>
