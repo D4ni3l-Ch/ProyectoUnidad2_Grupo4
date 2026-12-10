@@ -1,4 +1,4 @@
-<!-- PANT-02 Cartera de propiedades (maestro-detalle) · RF-02, RF-03; RN-02 · API-02 · UC-03 -->
+<!-- PANT-02 Cartera de propiedades (maestro-detalle) · RF-02 a RF-04, RF-06, RF-07; RN-02 · API-02, API-03 · UC-03, UC-05, UC-06 -->
 <template>
   <div class="page">
     <div v-if="error" class="alerta">{{ error }} <button class="btn" @click="cargar">Reintentar</button></div>
@@ -26,21 +26,29 @@
             <span class="b">{{ MODALIDAD_CORTA[p.modalidad] }}</span>
             <span class="b" :class="CLASE_ESTADO[p.estado]">{{ ESTADO[p.estado] }}</span>
             <span v-if="p.amoblada" class="b">Amoblada</span>
+            <span v-if="vigencias[p.id]" class="b" :class="vigencias[p.id].estado === 'vigente' && vigencias[p.id].dias_para_vencer <= 7
+              ? 'b-tmp' : CLASE_CONTRATO[vigencias[p.id].estado]">
+              {{ etiquetaVigencia(vigencias[p.id]) }}</span>
+            <span v-else class="b b-err">Sin contrato</span>
           </div>
         </div>
       </section>
 
       <section v-if="sel">
         <div class="kpis">
-          <div class="kpi"><span>Contrato</span><b class="muted">RF-04</b></div>
-          <div class="kpi"><span>Modalidad</span><b>{{ MODALIDAD_CORTA[sel.modalidad] }}</b></div>
+          <div class="kpi"><span>Contrato</span>
+            <b v-if="actual">{{ actual.codigo }} · {{ ESTADO_CONTRATO[actual.estado] }}</b><b v-else class="muted">Sin contrato</b></div>
+          <div class="kpi"><span>Condición pactada</span><b>{{ actual ? condicion(actual) : "—" }}</b></div>
           <div class="kpi"><span>Equipamiento activo</span><b class="muted">RF-08</b></div>
           <div class="kpi"><span>Propietarios</span><b>{{ sel.propietarios_detalle.length }}</b></div>
         </div>
         <div class="card">
           <div class="hd">
             <h3>{{ sel.codigo }} · {{ sel.nombre }}</h3>
-            <RouterLink class="btn" :to="`/propiedades/${sel.id}/editar`">Editar ficha</RouterLink>
+            <div style="display:flex;gap:8px">
+              <button class="btn" @click="respaldos = true">Respaldos PDF</button>
+              <RouterLink class="btn" :to="`/propiedades/${sel.id}/editar`">Editar ficha</RouterLink>
+            </div>
           </div>
           <div class="bd">
             <div class="tabs">
@@ -61,8 +69,61 @@
                 {{ MODALIDAD_CORTA[h.modalidad] }} desde {{ fecha(h.desde) }}{{ h.hasta ? ` hasta ${fecha(h.hasta)}` : " (actual)" }}
               </div></dd>
             </dl>
-            <p v-else-if="tab === 'Contratos'" class="muted">Los contratos con su PDF, vigencia e historial de renovaciones
-              llegan con la rama de RF-04 a RF-07.</p>
+            <div v-else-if="tab === 'Contratos'">
+              <div v-if="exito" class="exito">{{ exito }}</div>
+              <div v-if="!formulario" style="display:flex;justify-content:flex-end;margin-bottom:8px">
+                <button v-if="!actual || actual.estado !== 'vigente'" class="btn pri" @click="abrirFormulario(null)">+ Registrar contrato</button>
+              </div>
+              <ContratoFormulario v-if="formulario" :key="formulario.clave" :propiedad="sel" :anterior="formulario.anterior"
+                                  @cerrar="formulario = null" @guardado="alGuardar" />
+              <div v-if="!contratos.length && !formulario" class="vacio">La propiedad no tiene contratos registrados.</div>
+              <div v-for="c in contratos" :key="c.id" class="card" style="margin-top:10px">
+                <div class="bd">
+                  <div style="display:flex;justify-content:space-between;gap:8px;align-items:start">
+                    <div>
+                      <b>{{ c.codigo }}</b> · {{ TIPO_CONTRATO[c.tipo] }}
+                      <span class="b" :class="CLASE_CONTRATO[c.estado]">{{ ESTADO_CONTRATO[c.estado] }}</span>
+                      <span v-if="c.estado === 'vigente' && !c.renovado_por && c.dias_para_vencer <= 7" class="b b-tmp">
+                        Vence en {{ c.dias_para_vencer }} días</span>
+                      <div class="small muted">{{ fecha(c.fecha_inicio) }} a {{ fecha(c.fecha_fin) }} · firmado el {{ fecha(c.fecha_firma) }}
+                        <template v-if="c.contrato_anterior"> · renovación</template>
+                        <template v-if="c.renovado_por"> · renovado</template></div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+                      <a class="btn" :href="urlDocumento(c.documento)" target="_blank" rel="noopener">Ver PDF</a>
+                      <button v-if="!c.renovado_por" class="btn" @click="abrirFormulario(c)">Renovar</button>
+                      <button v-if="c.estado !== 'terminado' && !c.renovado_por" class="btn dan" @click="terminando = c.id">Registrar conclusión</button>
+                    </div>
+                  </div>
+                  <dl class="ficha small" style="margin-top:8px">
+                    <template v-if="c.tipo === 'renta_fija'">
+                      <dt>Inquilino</dt><dd>{{ c.inquilino.nombre }}{{ c.inquilino.correo ? ` · ${c.inquilino.correo}` : "" }}</dd>
+                      <dt>Canon mensual</dt><dd>{{ dinero(c.canon_mensual) }}</dd>
+                      <dt>Garantía</dt><dd>{{ c.garantia ? `${dinero(c.garantia.monto)}, recibida el ${fecha(c.garantia.fecha_recepcion)}` : "Sin depósito" }}</dd>
+                    </template>
+                    <template v-else>
+                      <dt>Administrador externo</dt><dd>{{ c.administrador.nombre }}</dd>
+                      <dt>Comisión</dt><dd>{{ condicion(c) }}</dd>
+                    </template>
+                    <dt>Cláusulas de terminación</dt><dd>{{ c.clausulas_terminacion }}</dd>
+                    <template v-if="c.fecha_terminacion"><dt>Concluido</dt><dd>{{ fecha(c.fecha_terminacion) }}: {{ c.motivo_terminacion }}</dd></template>
+                  </dl>
+                  <form v-if="terminando === c.id" class="lock" style="margin-top:10px" @submit.prevent="terminar(c)">
+                    <b>Registrar la conclusión de {{ c.codigo }}</b> (necesaria para cambiar la modalidad, RF-03)
+                    <div class="form" style="margin-top:8px">
+                      <Campo etiqueta="Fecha de conclusión" obligatorio :error="errTerm.fecha_terminacion">
+                        <input v-model="term.fecha_terminacion" type="date" /></Campo>
+                      <Campo etiqueta="Motivo y cláusulas aplicadas" obligatorio :error="errTerm.motivo_terminacion">
+                        <input v-model.trim="term.motivo_terminacion" /></Campo>
+                    </div>
+                    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+                      <button type="button" class="btn" @click="terminando = null">Cancelar</button>
+                      <button class="btn dan">Guardar conclusión</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
             <div v-else>
               <div v-for="o in sel.propietarios_detalle" :key="o.id" class="it" style="cursor:default">
                 <div class="nm">{{ o.nombre }}</div>
@@ -75,15 +136,21 @@
       </section>
       <section v-else-if="!cargando && propiedades.length" class="card"><div class="vacio">Elija una propiedad.</div></section>
     </div>
+    <Pant08Respaldos v-if="respaldos && sel" :propiedad="sel" :contratos="contratos" @cerrar="respaldos = false" />
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import cliente from "../api/cliente";
-import { mensajeGeneral } from "../api/errores";
-import { CLASE_ESTADO, ESTADO, MODALIDAD, MODALIDAD_CORTA, TIPO, fecha } from "../etiquetas";
+import { erroresDeCampo, mensajeGeneral } from "../api/errores";
+import { contarAvisos, sesion } from "../sesion";
+import Campo from "../components/Campo.vue";
+import ContratoFormulario from "../components/ContratoFormulario.vue";
+import Pant08Respaldos from "../components/Pant08Respaldos.vue";
+import { CLASE_CONTRATO, CLASE_ESTADO, ESTADO, ESTADO_CONTRATO, MODALIDAD, MODALIDAD_CORTA, TIPO, TIPO_CONTRATO, condicion,
+  dinero, fecha, urlDocumento } from "../etiquetas";
 
 const route = useRoute();
 const propiedades = ref([]);
@@ -92,7 +159,65 @@ const cargando = ref(true);
 const error = ref("");
 const buscar = ref("");
 const filtroModalidad = ref("");
-const tab = ref("Ficha");
+const tab = ref(route.query.tab || "Ficha");
+const vigencias = ref({});
+const contratos = ref([]);
+const formulario = ref(null);
+const respaldos = ref(false);
+const terminando = ref(null);
+const exito = ref("");
+const term = reactive({ fecha_terminacion: new Date().toISOString().slice(0, 10), motivo_terminacion: "" });
+const errTerm = reactive({});
+
+// Contrato que se muestra como actual: el más reciente que no terminó; si no hay, el más reciente.
+const actual = computed(() => contratos.value.find((c) => c.estado !== "terminado") || contratos.value[0] || null);
+
+function etiquetaVigencia(v) {
+  if (v.estado === "vigente" && v.dias_para_vencer <= 7) return `Vence en ${v.dias_para_vencer} días`;
+  return `${ESTADO_CONTRATO[v.estado]} hasta ${fecha(v.fecha_fin)}`;
+}
+
+async function cargarContratos() {
+  contratos.value = [];
+  if (!sel.value) return;
+  try {
+    contratos.value = (await cliente.get(`/propiedades/${sel.value.id}/contratos/`)).data;
+  } catch (e) {
+    error.value = mensajeGeneral(e);
+  }
+}
+
+function abrirFormulario(anterior) {
+  exito.value = "";
+  formulario.value = { anterior, clave: Date.now() };
+}
+
+async function alGuardar(c) {
+  formulario.value = null;
+  exito.value = `Contrato ${c.codigo} registrado.`;
+  await Promise.all([cargarContratos(), cargarVigencias()]);
+  if (sesion.usuario.rol === "propietario") contarAvisos();
+}
+
+async function terminar(c) {
+  Object.keys(errTerm).forEach((k) => delete errTerm[k]);
+  try {
+    await cliente.post(`/contratos/${c.id}/terminacion/`, term);
+    terminando.value = null;
+    exito.value = `Se registró la conclusión de ${c.codigo}.`;
+    await Promise.all([cargarContratos(), cargarVigencias()]);
+    if (sesion.usuario.rol === "propietario") contarAvisos();
+  } catch (e) {
+    Object.assign(errTerm, erroresDeCampo(e));
+    error.value = mensajeGeneral(e);
+  }
+}
+
+async function cargarVigencias() {
+  try { vigencias.value = (await cliente.get("/contratos/vigencias/")).data; } catch { vigencias.value = {}; }
+}
+
+watch(() => sel.value?.id, () => { formulario.value = null; terminando.value = null; exito.value = ""; cargarContratos(); });
 
 const filtradas = computed(() => {
   const q = buscar.value.toLowerCase();
@@ -116,5 +241,5 @@ async function cargar() {
   }
 }
 
-onMounted(cargar);
+onMounted(() => { cargar(); cargarVigencias(); });
 </script>

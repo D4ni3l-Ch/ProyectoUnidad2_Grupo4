@@ -94,11 +94,15 @@ Abrir http://localhost:8080. La página de inicio muestra si frontend, backend y
 
 | Tarea | Comando |
 | :--- | :--- |
-| Datos de demostración (usuarios y 10 propiedades) | `docker compose exec backend python manage.py cargar_datos_demo` |
+| Datos de demostración (usuarios, 10 propiedades y sus contratos) | `docker compose exec backend python manage.py cargar_datos_demo` |
+| Revisión diaria de avisos (RF-06) | `docker compose exec backend python manage.py procesar_avisos` |
 | Pruebas del backend | `docker compose exec backend python manage.py test` |
 | Pruebas de un requisito | `docker compose exec backend python manage.py test -k rf01` |
 | Memoria por contenedor | `docker stats --no-stream` |
 | Detener | `docker compose down` (los datos quedan en los volúmenes) |
+
+En el VPS la revisión de avisos corre cada día a las 07:00 con una línea en el crontab del servidor:
+`0 7 * * * cd /ruta/del/proyecto && docker compose exec -T backend python manage.py procesar_avisos`
 
 La trazabilidad requisito → código → prueba está en [`Docs/trazabilidad.md`](Docs/trazabilidad.md).
 
