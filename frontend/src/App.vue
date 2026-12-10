@@ -9,7 +9,7 @@
           <RouterLink to="/propiedades">Cartera de propiedades</RouterLink>
           <RouterLink v-if="rol === 'propietario'" to="/avisos" class="con-contador">Avisos
             <span v-if="avisosPendientes.valor" class="cnt">{{ avisosPendientes.valor }}</span></RouterLink>
-          <a class="pend">Inventario · RF-08</a>
+          <RouterLink to="/inventario">Inventario</RouterLink>
         </template>
         <div class="grp">Finanzas</div>
         <a class="pend">Movimientos · RF-11</a>

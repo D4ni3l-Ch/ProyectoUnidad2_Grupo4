@@ -39,7 +39,9 @@
           <div class="kpi"><span>Contrato</span>
             <b v-if="actual">{{ actual.codigo }} · {{ ESTADO_CONTRATO[actual.estado] }}</b><b v-else class="muted">Sin contrato</b></div>
           <div class="kpi"><span>Condición pactada</span><b>{{ actual ? condicion(actual) : "—" }}</b></div>
-          <div class="kpi"><span>Equipamiento activo</span><b class="muted">RF-08</b></div>
+          <div class="kpi"><span>Equipamiento activo</span>
+            <b v-if="sel.amoblada"><RouterLink :to="{ path: '/inventario', query: { propiedad: sel.id } }">{{ dinero(valores[sel.id] || 0) }}</RouterLink></b>
+            <b v-else class="muted">No amoblada</b></div>
           <div class="kpi"><span>Propietarios</span><b>{{ sel.propietarios_detalle.length }}</b></div>
         </div>
         <div class="card">
@@ -150,7 +152,7 @@ import Campo from "../components/Campo.vue";
 import ContratoFormulario from "../components/ContratoFormulario.vue";
 import Pant08Respaldos from "../components/Pant08Respaldos.vue";
 import { CLASE_CONTRATO, CLASE_ESTADO, ESTADO, ESTADO_CONTRATO, MODALIDAD, MODALIDAD_CORTA, TIPO, TIPO_CONTRATO, condicion,
-  dinero, fecha, urlDocumento } from "../etiquetas";
+  dinero, fecha, hoyLocal, urlDocumento } from "../etiquetas";
 
 const route = useRoute();
 const propiedades = ref([]);
@@ -161,12 +163,13 @@ const buscar = ref("");
 const filtroModalidad = ref("");
 const tab = ref(route.query.tab || "Ficha");
 const vigencias = ref({});
+const valores = ref({});
 const contratos = ref([]);
 const formulario = ref(null);
 const respaldos = ref(false);
 const terminando = ref(null);
 const exito = ref("");
-const term = reactive({ fecha_terminacion: new Date().toISOString().slice(0, 10), motivo_terminacion: "" });
+const term = reactive({ fecha_terminacion: hoyLocal(), motivo_terminacion: "" });
 const errTerm = reactive({});
 
 // Contrato que se muestra como actual: el más reciente que no terminó; si no hay, el más reciente.
@@ -241,5 +244,9 @@ async function cargar() {
   }
 }
 
-onMounted(() => { cargar(); cargarVigencias(); });
+onMounted(() => {
+  cargar();
+  cargarVigencias();
+  cliente.get("/inventario/valores/").then((r) => { valores.value = r.data; }).catch(() => {});
+});
 </script>

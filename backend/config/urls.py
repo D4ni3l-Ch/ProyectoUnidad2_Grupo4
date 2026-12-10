@@ -5,6 +5,7 @@ from rest_framework.routers import DefaultRouter
 from apps.contratos import views as contratos
 from apps.cuentas import views as cuentas
 from apps.documentos.views import documento
+from apps.inventario import views as inventario
 from apps.notificaciones import views as avisos
 from apps.propiedades.views import PropiedadViewSet
 
@@ -22,6 +23,10 @@ urlpatterns = [
     path("api/contratos/vigencias/", contratos.vigencias, name="vigencias"),
     path("api/contratos/<int:contrato_id>/renovacion/", contratos.renovacion, name="renovacion"),
     path("api/contratos/<int:contrato_id>/terminacion/", contratos.terminacion, name="terminacion"),
+    path("api/propiedades/<int:propiedad_id>/inventario/", inventario.inventario_de_propiedad, name="inventario"),  # API-05
+    path("api/inventario/valores/", inventario.valores, name="inventario-valores"),
+    path("api/inventario/<int:item_id>/", inventario.item, name="item"),
+    path("api/inventario/<int:item_id>/novedades/", inventario.novedades, name="novedades"),
     path("api/documentos/<uuid:id_documento>/", documento, name="documento"),                      # API-04
     path("api/avisos/", avisos.avisos, name="avisos"),                                              # API-10
     path("api/avisos/<int:aviso_id>/leido/", avisos.marcar_leido, name="aviso-leido"),

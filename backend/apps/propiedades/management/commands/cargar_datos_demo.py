@@ -1,4 +1,4 @@
-"""Carga los usuarios, las 10 propiedades y sus contratos del prototipo (DADS §8) para probar en local.
+"""Carga los usuarios, las 10 propiedades, sus contratos y el inventario de P-01 del prototipo (DADS §8) para probar en local.
 
 Solo para desarrollo y pruebas: las identificaciones son ficticias y todos los usuarios
 comparten la misma contraseña de demostración. No usar en el VPS.
@@ -15,6 +15,7 @@ from apps.contratos.models import (AdministradorExterno, Contrato, ContratoRenta
                                    DepositoGarantia, Inquilino)
 from apps.cuentas.models import Usuario
 from apps.documentos import servicios as documentos
+from apps.inventario.models import ItemInventario, NovedadInventario
 from apps.propiedades.models import HistorialModalidad, Propiedad, Propietario
 
 USUARIOS = [
@@ -56,6 +57,22 @@ PDF_DEMO = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Typ
             b"4 0 obj<</Length 60>>stream\nBT /F1 18 Tf 72 760 Td (Contrato de demostracion) Tj ET\nendstream endobj "
             b"5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n")
 
+# Inventario de P-01 (PANT-03 del prototipo): (descripción, categoría, cantidad, precio, estado, fecha, observaciones)
+INVENTARIO_P01 = [
+    ("Sofá de 3 puestos", "Muebles", 1, 420, "bueno", "2026-02-03", "Tela gris"),
+    ("Cama matrimonial con colchón", "Muebles", 2, 380, "bueno", "2026-02-03", ""),
+    ("Refrigeradora 14 pies", "Electrodomésticos", 1, 650, "nuevo", "2026-02-03", ""),
+    ('Televisor 50"', "Electrónica", 1, 480, "danado", "2026-02-03", "Pantalla rayada (ver novedad)"),
+    ("Microondas", "Electrodomésticos", 1, 120, "baja", "2026-02-03", "Reemplazado el 20/10/2026"),
+    ("Juego de vajilla (24 piezas)", "Menaje", 1, 85, "regular", "2026-02-03", "Faltan 2 tazas"),
+    ("Sábanas y edredón", "Lencería", 4, 45, "bueno", "2026-02-03", ""),
+    ("Microondas", "Electrodomésticos", 1, 135, "nuevo", "2026-10-20", "Reposición"),
+]
+NOVEDADES_P01 = [  # (índice del ítem, fecha, tipo, monto, descripción)
+    (3, "2026-11-18", "dano", 160, "Huésped reportó pantalla rayada al salir"),
+    (4, "2026-10-20", "baja", 120, "No enciende; sin reparación posible"),
+]
+
 
 class Command(BaseCommand):
     help = "Carga datos de demostración (usuarios y 10 propiedades). Solo para desarrollo."
@@ -85,9 +102,10 @@ class Command(BaseCommand):
                 prop.propietarios.set([propietarios[d] for d in duenos])
                 HistorialModalidad.objects.create(propiedad=prop, modalidad=mod, desde=hoy)
         self.cargar_contratos(hoy)
+        self.cargar_inventario()
         self.stdout.write(self.style.SUCCESS(
             f"Datos de demostración listos: {len(USUARIOS)} usuarios, {len(PROPIEDADES)} propiedades y "
-            f"{len(CONTRATOS)} contratos. "
+            f"{len(CONTRATOS)} contratos, con inventario en P-01. "
             f"Contraseña de todos: {clave}"))
 
     def cargar_contratos(self, hoy):
@@ -111,3 +129,14 @@ class Command(BaseCommand):
             else:
                 ContratoRentaTemporal.objects.create(contrato=c, administrador=andes,
                                                      porcentaje_comision=extra.get("pct"), monto_fijo=extra.get("fijo"))
+
+    def cargar_inventario(self):
+        p01 = Propiedad.objects.get(codigo="P-01")
+        if p01.inventario.exists():
+            return
+        items = [ItemInventario.objects.create(propiedad=p01, descripcion=d, categoria=c, cantidad=q, precio_unitario=p,
+                                               estado=e, fecha_registro=date.fromisoformat(f), observaciones=o or None)
+                 for d, c, q, p, e, f, o in INVENTARIO_P01]
+        for i, f, t, m, d in NOVEDADES_P01:
+            NovedadInventario.objects.create(item=items[i], fecha=date.fromisoformat(f), tipo=t, monto_perdida=m,
+                                             responsable="administrador_externo", descripcion=d)

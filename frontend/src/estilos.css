@@ -69,3 +69,9 @@ dl.ficha dt { color: #6b778a; } dl.ficha dd { margin: 0; }
 .tl .ev { border-left: 2px solid #cfd6e2; padding: 0 0 10px 12px; } .tl .ev b { display: block; } .tl .ev span { font-size: 12px; color: #6b778a; }
 .nav a.con-contador { display: flex; justify-content: space-between; align-items: center; }
 .cnt { background: #d64545; color: #fff; border-radius: 10px; font-size: 11px; padding: 0 7px; line-height: 18px; }
+table.tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tabla th { text-align: left; font-size: 12px; color: #6b778a; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #e1e6ee; }
+.tabla td { padding: 8px 10px; border-bottom: 1px solid #f0f2f6; }
+.tabla .n { text-align: right; white-space: nowrap; }
+.tabla tr.off td { color: #9aa4b2; } .tabla tr.off td.desc { text-decoration: line-through; }
+.tabla tfoot td { border-top: 1px solid #e1e6ee; background: #fafbfd; }

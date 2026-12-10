@@ -14,3 +14,10 @@ export const dinero = (v) => (v == null ? "" : Number(v).toLocaleString("es-EC",
 export const condicion = (c) => (c.tipo === "renta_fija" ? `Canon ${dinero(c.canon_mensual)}`
   : c.monto_fijo ? `Monto fijo ${dinero(c.monto_fijo)}` : `${Number(c.porcentaje_comision)} %`);
 export const urlDocumento = (uuid, descargar = false) => `/api/documentos/${uuid}/${descargar ? "?descargar=1" : ""}`;
+
+// Fecha de hoy en la zona del navegador (AAAA-MM-DD). toISOString() usa UTC y en Ecuador,
+// después de las 19:00, ya da el día siguiente.
+export function hoyLocal() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
