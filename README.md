@@ -94,6 +94,7 @@ Abrir http://localhost:8080. La página de inicio muestra si frontend, backend y
 
 | Tarea | Comando |
 | :--- | :--- |
+| Datos de demostración (usuarios y 10 propiedades) | `docker compose exec backend python manage.py cargar_datos_demo` |
 | Pruebas del backend | `docker compose exec backend python manage.py test` |
 | Pruebas de un requisito | `docker compose exec backend python manage.py test -k rf01` |
 | Memoria por contenedor | `docker stats --no-stream` |

@@ -1,15 +1,46 @@
 <template>
-  <header class="barra">
-    <strong>Gestión Inmobiliaria</strong>
-    <span>Grupo 4</span>
-  </header>
-  <main class="contenido">
-    <RouterView />
-  </main>
+  <RouterView v-if="$route.meta.publica" />
+  <div v-else-if="sesion.usuario" class="app">
+    <aside class="sb">
+      <div class="brand"><b>Gestión Inmobiliaria</b><span>Grupo 4 · Incremento 1</span></div>
+      <nav class="nav">
+        <template v-if="rol !== 'contador'">
+          <div class="grp">Portafolio</div>
+          <RouterLink to="/propiedades">Cartera de propiedades</RouterLink>
+          <a class="pend">Inventario · RF-08</a>
+        </template>
+        <div class="grp">Finanzas</div>
+        <a class="pend">Movimientos · RF-11</a>
+        <template v-if="rol === 'administrador'">
+          <div class="grp">Administración</div>
+          <RouterLink to="/usuarios">Usuarios y propietarios</RouterLink>
+          <RouterLink to="/estado">Estado del sistema</RouterLink>
+        </template>
+      </nav>
+      <div class="me">
+        <b>{{ sesion.usuario.nombre }}</b>{{ ROLES[rol] }}
+        <div><button @click="cerrar">Cerrar sesión</button></div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="top">
+        <h1><span class="crumb">{{ $route.meta.pant }}</span>{{ $route.meta.titulo }}</h1>
+      </header>
+      <RouterView />
+    </div>
+  </div>
 </template>
 
-<style>
-body { margin: 0; font-family: system-ui, sans-serif; background: #f6f7f9; color: #1f1f1f; }
-.barra { display: flex; justify-content: space-between; padding: 12px 24px; background: #1f3a5f; color: #fff; }
-.contenido { max-width: 960px; margin: 32px auto; padding: 0 24px; }
-</style>
+<script setup>
+import { computed } from "vue";
+import { useRouter } from "vue-router";
+import { ROLES, salir, sesion } from "./sesion";
+
+const router = useRouter();
+const rol = computed(() => sesion.usuario?.rol);
+
+async function cerrar() {
+  await salir();   // sin usuario, App deja de mostrar la pantalla actual y no vuelve a pedir datos
+  router.push("/entrar");
+}
+</script>
