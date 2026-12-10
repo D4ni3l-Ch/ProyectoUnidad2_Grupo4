@@ -126,13 +126,13 @@ import { useRouter } from "vue-router";
 import cliente from "../api/cliente";
 import { erroresDeCampo, mensajeGeneral } from "../api/errores";
 import Campo from "../components/Campo.vue";
-import { ESTADO, MODALIDAD, MODALIDAD_CORTA, TIPO, fecha } from "../etiquetas";
+import { ESTADO, MODALIDAD, MODALIDAD_CORTA, TIPO, fecha, hoyLocal } from "../etiquetas";
 import { sesion } from "../sesion";
 
 const props = defineProps({ id: String });
 const router = useRouter();
 const nuevo = !props.id;
-const hoy = new Date().toISOString().slice(0, 10);
+const hoy = hoyLocal();
 
 const f = reactive({
   codigo: "", tipo: "departamento", nombre: "", direccion: "", modalidad: "tradicional", estado: "disponible",
