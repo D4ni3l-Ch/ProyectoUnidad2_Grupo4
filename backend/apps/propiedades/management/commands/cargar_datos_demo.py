@@ -1,15 +1,20 @@
-"""Carga los usuarios y las 10 propiedades del prototipo (DADS §8) para probar en local.
+"""Carga los usuarios, las 10 propiedades y sus contratos del prototipo (DADS §8) para probar en local.
 
 Solo para desarrollo y pruebas: las identificaciones son ficticias y todos los usuarios
 comparten la misma contraseña de demostración. No usar en el VPS.
 """
+from datetime import date, timedelta
 from decimal import Decimal
 
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
+from apps.contratos.models import (AdministradorExterno, Contrato, ContratoRentaFija, ContratoRentaTemporal,
+                                   DepositoGarantia, Inquilino)
 from apps.cuentas.models import Usuario
+from apps.documentos import servicios as documentos
 from apps.propiedades.models import HistorialModalidad, Propiedad, Propietario
 
 USUARIOS = [
@@ -31,6 +36,25 @@ PROPIEDADES = [
     ("P-09", "Suite Iñaquito", "Av. Amazonas N36-10, Quito", "departamento", "temporal", "ocupada", 40, 3, 1, "Electrónica con código", "Ascensor, coworking", True, [F]),
     ("P-10", "Casa Tumbaco", "Calle Juan Montalvo y Ruta Viva, Tumbaco", "casa", "tradicional", "ocupada", 210, 10, 4, "Mecánica de seguridad", "Jardín, piscina comunal", True, [F, R]),
 ]
+
+# Contratos del prototipo. P-02 vence 6 días después de hoy para que aparezca el aviso de RF-06.
+D = date.fromisoformat
+CONTRATOS = [
+    ("P-01", "renta_temporal", D("2026-02-01"), D("2027-01-31"), "vigente", {"pct": 25}),
+    ("P-02", "renta_temporal", D("2025-12-12"), None, "vigente", {"pct": 20}),
+    ("P-03", "renta_fija", D("2025-03-01"), D("2027-02-28"), "vigente", {"inq": "Daniela Paredes", "canon": 1150}),
+    ("P-04", "renta_fija", D("2026-01-15"), D("2027-01-14"), "vigente", {"inq": "Jorge Almeida", "canon": 700}),
+    ("P-05", "renta_temporal", D("2026-04-01"), D("2027-03-31"), "vigente", {"pct": 30}),
+    ("P-06", "renta_fija", D("2024-11-01"), D("2026-10-31"), "vencido", {"inq": "Luis Vaca", "canon": 850}),
+    ("P-07", "renta_temporal", D("2025-09-01"), D("2026-09-30"), "terminado", {"pct": 25}),
+    ("P-08", "renta_fija", D("2026-06-01"), D("2027-05-31"), "vigente", {"inq": "Paola Endara", "canon": 680}),
+    ("P-09", "renta_temporal", D("2026-07-01"), D("2027-06-30"), "vigente", {"fijo": 180}),
+    ("P-10", "renta_fija", D("2026-01-10"), D("2027-01-09"), "vigente", {"inq": "Andrés Molina", "canon": 1400}),
+]
+PDF_DEMO = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj "
+            b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj "
+            b"4 0 obj<</Length 60>>stream\nBT /F1 18 Tf 72 760 Td (Contrato de demostracion) Tj ET\nendstream endobj "
+            b"5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n")
 
 
 class Command(BaseCommand):
@@ -60,6 +84,30 @@ class Command(BaseCommand):
             if nueva:
                 prop.propietarios.set([propietarios[d] for d in duenos])
                 HistorialModalidad.objects.create(propiedad=prop, modalidad=mod, desde=hoy)
+        self.cargar_contratos(hoy)
         self.stdout.write(self.style.SUCCESS(
-            f"Datos de demostración listos: {len(USUARIOS)} usuarios y {len(PROPIEDADES)} propiedades. "
+            f"Datos de demostración listos: {len(USUARIOS)} usuarios, {len(PROPIEDADES)} propiedades y "
+            f"{len(CONTRATOS)} contratos. "
             f"Contraseña de todos: {clave}"))
+
+    def cargar_contratos(self, hoy):
+        andes, _ = AdministradorExterno.objects.get_or_create(nombre="Andes Rentals", defaults={"contacto": "reservas@ejemplo.com"})
+        for cod, tipo, ini, fin, estado, extra in CONTRATOS:
+            prop = Propiedad.objects.get(codigo=cod)
+            if prop.contratos.exists():
+                continue
+            fin = fin or hoy + timedelta(days=6)
+            ruta = documentos.guardar(ContentFile(PDF_DEMO), "contratos", "pdf")
+            c = Contrato.objects.create(
+                propiedad=prop, tipo=tipo, fecha_firma=ini - timedelta(days=10), fecha_inicio=ini, fecha_fin=fin,
+                estado=estado, clausulas_terminacion="Aviso con 30 días de anticipación; entrega del inmueble en buen estado.",
+                archivo_pdf=ruta,
+                fecha_terminacion=fin if estado == "terminado" else None,
+                motivo_terminacion="Fin del plazo; la propiedad pasa a mantenimiento." if estado == "terminado" else None)
+            if tipo == "renta_fija":
+                inq = Inquilino.objects.create(nombre=extra["inq"])
+                f = ContratoRentaFija.objects.create(contrato=c, inquilino=inq, canon_mensual=extra["canon"])
+                DepositoGarantia.objects.create(contrato=f, monto=extra["canon"], fecha_recepcion=ini)
+            else:
+                ContratoRentaTemporal.objects.create(contrato=c, administrador=andes,
+                                                     porcentaje_comision=extra.get("pct"), monto_fijo=extra.get("fijo"))

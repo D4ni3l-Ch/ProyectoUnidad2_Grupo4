@@ -3,6 +3,11 @@ import { reactive } from "vue";
 import cliente from "./api/cliente";
 
 export const sesion = reactive({ cargada: false, usuario: null });
+export const avisosPendientes = reactive({ valor: 0 });   // contador del menú (PANT-07)
+
+export async function contarAvisos() {
+  try { avisosPendientes.valor = (await cliente.get("/avisos/")).data.length; } catch { avisosPendientes.valor = 0; }
+}
 
 export const ROLES = {
   administrador: "Administrador del sistema",

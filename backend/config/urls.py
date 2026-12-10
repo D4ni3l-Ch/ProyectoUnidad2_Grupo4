@@ -2,7 +2,10 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from apps.contratos import views as contratos
 from apps.cuentas import views as cuentas
+from apps.documentos.views import documento
+from apps.notificaciones import views as avisos
 from apps.propiedades.views import PropiedadViewSet
 
 router = DefaultRouter(trailing_slash=True)
@@ -15,5 +18,12 @@ urlpatterns = [
     path("api/auth/login/", cuentas.iniciar_sesion, name="login"),                # API-01
     path("api/auth/logout/", cuentas.cerrar_sesion, name="logout"),
     path("api/auth/yo/", cuentas.yo, name="yo"),
+    path("api/propiedades/<int:propiedad_id>/contratos/", contratos.contratos_de_propiedad, name="contratos"),  # API-03
+    path("api/contratos/vigencias/", contratos.vigencias, name="vigencias"),
+    path("api/contratos/<int:contrato_id>/renovacion/", contratos.renovacion, name="renovacion"),
+    path("api/contratos/<int:contrato_id>/terminacion/", contratos.terminacion, name="terminacion"),
+    path("api/documentos/<uuid:id_documento>/", documento, name="documento"),                      # API-04
+    path("api/avisos/", avisos.avisos, name="avisos"),                                              # API-10
+    path("api/avisos/<int:aviso_id>/leido/", avisos.marcar_leido, name="aviso-leido"),
     path("api/", include(router.urls)),
 ]

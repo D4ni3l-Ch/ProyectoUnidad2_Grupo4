@@ -14,6 +14,8 @@ const routes = [
     meta: { roles: ["administrador", "propietario"], titulo: "Registro de propiedad", pant: "PANT-09" } },
   { path: "/propiedades/:id/editar", component: () => import("../views/Pant09Propiedad.vue"), props: true,
     meta: { roles: ["administrador", "propietario"], titulo: "Editar propiedad", pant: "PANT-09" } },
+  { path: "/avisos", component: () => import("../views/Pant07Avisos.vue"),
+    meta: { roles: ["propietario"], titulo: "Cola de avisos", pant: "PANT-07" } },
   { path: "/usuarios", component: () => import("../views/Pant10Usuarios.vue"),
     meta: { roles: ["administrador"], titulo: "Usuarios y propietarios", pant: "PANT-10" } },
   { path: "/inicio", component: () => import("../views/InicioContador.vue"),

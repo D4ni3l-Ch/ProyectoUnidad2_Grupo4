@@ -7,6 +7,8 @@
         <template v-if="rol !== 'contador'">
           <div class="grp">Portafolio</div>
           <RouterLink to="/propiedades">Cartera de propiedades</RouterLink>
+          <RouterLink v-if="rol === 'propietario'" to="/avisos" class="con-contador">Avisos
+            <span v-if="avisosPendientes.valor" class="cnt">{{ avisosPendientes.valor }}</span></RouterLink>
           <a class="pend">Inventario · RF-08</a>
         </template>
         <div class="grp">Finanzas</div>
@@ -32,12 +34,13 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
-import { ROLES, salir, sesion } from "./sesion";
+import { ROLES, avisosPendientes, contarAvisos, salir, sesion } from "./sesion";
 
 const router = useRouter();
 const rol = computed(() => sesion.usuario?.rol);
+watch(rol, (r) => { if (r === "propietario") contarAvisos(); }, { immediate: true });
 
 async function cerrar() {
   await salir();   // sin usuario, App deja de mostrar la pantalla actual y no vuelve a pedir datos
