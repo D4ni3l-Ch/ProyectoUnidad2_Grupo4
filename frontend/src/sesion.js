@@ -34,5 +34,5 @@ export async function salir() {
 }
 
 export function inicioPorRol(rol) {
-  return { administrador: "/propiedades", propietario: "/propiedades", contador: "/inicio" }[rol] || "/entrar";
+  return { administrador: "/propiedades", propietario: "/propiedades", contador: "/movimientos" }[rol] || "/entrar";
 }

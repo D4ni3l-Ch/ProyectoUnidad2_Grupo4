@@ -18,3 +18,4 @@ def rol_en(*roles):
 
 EsAdministrador = rol_en("administrador")
 GestionaPropiedades = rol_en("administrador", "propietario")   # RN-02: el Contador no accede
+RegistraMovimientos = rol_en("administrador", "propietario", "contador")  # RN-02: el Contador sí registra facturas

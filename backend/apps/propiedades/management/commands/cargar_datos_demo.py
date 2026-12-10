@@ -1,4 +1,4 @@
-"""Carga los usuarios, las 10 propiedades, sus contratos y el inventario de P-01 del prototipo (DADS §8) para probar en local.
+"""Carga los usuarios, las 10 propiedades, sus contratos, el inventario de P-01 y movimientos del mes del prototipo (DADS §8) para probar en local.
 
 Solo para desarrollo y pruebas: las identificaciones son ficticias y todos los usuarios
 comparten la misma contraseña de demostración. No usar en el VPS.
@@ -15,6 +15,7 @@ from apps.contratos.models import (AdministradorExterno, Contrato, ContratoRenta
                                    DepositoGarantia, Inquilino)
 from apps.cuentas.models import Usuario
 from apps.documentos import servicios as documentos
+from apps.finanzas.models import Egreso, Ingreso, Movimiento, PeriodoMensual
 from apps.inventario.models import ItemInventario, NovedadInventario
 from apps.propiedades.models import HistorialModalidad, Propiedad, Propietario
 
@@ -103,9 +104,10 @@ class Command(BaseCommand):
                 HistorialModalidad.objects.create(propiedad=prop, modalidad=mod, desde=hoy)
         self.cargar_contratos(hoy)
         self.cargar_inventario()
+        self.cargar_movimientos(hoy)
         self.stdout.write(self.style.SUCCESS(
             f"Datos de demostración listos: {len(USUARIOS)} usuarios, {len(PROPIEDADES)} propiedades y "
-            f"{len(CONTRATOS)} contratos, con inventario en P-01. "
+            f"{len(CONTRATOS)} contratos, con inventario en P-01 y movimientos del mes. "
             f"Contraseña de todos: {clave}"))
 
     def cargar_contratos(self, hoy):
@@ -140,3 +142,20 @@ class Command(BaseCommand):
         for i, f, t, m, d in NOVEDADES_P01:
             NovedadInventario.objects.create(item=items[i], fecha=date.fromisoformat(f), tipo=t, monto_perdida=m,
                                              responsable="administrador_externo", descripcion=d)
+
+    def cargar_movimientos(self, hoy):
+        """Canon, servicios básicos pendientes y alícuota pagada del mes actual en P-03, P-04 y P-10 (renta fija)."""
+        dia = lambda d: hoy.replace(day=min(d, 28))  # noqa: E731
+        for cod, canon, luz, alicuota in [("P-03", 1150, 38.40, 0), ("P-04", 700, 17.00, 83.00), ("P-10", 1400, 52.75, 120.00)]:
+            periodo, _ = PeriodoMensual.objects.get_or_create(propiedad=Propiedad.objects.get(codigo=cod), anio=hoy.year, mes=hoy.month)
+            if periodo.movimientos.exists():
+                continue
+            comp = lambda: documentos.guardar(ContentFile(PDF_DEMO), "comprobantes", "pdf")  # noqa: E731
+            m = Movimiento.objects.create(periodo=periodo, naturaleza="ingreso", fecha=dia(5), monto=canon, comprobante=comp())
+            Ingreso.objects.create(movimiento=m, tipo="canon")
+            m = Movimiento.objects.create(periodo=periodo, naturaleza="egreso", fecha=dia(2), monto=luz, comprobante=comp())
+            Egreso.objects.create(movimiento=m, tipo="servicio_basico", fecha_vencimiento=dia(20))
+            if alicuota:
+                m = Movimiento.objects.create(periodo=periodo, naturaleza="egreso", fecha=dia(1), monto=alicuota, comprobante=comp())
+                Egreso.objects.create(movimiento=m, tipo="alicuota", fecha_vencimiento=dia(10), estado_pago="pagado",
+                                      comprobante_pago=comp())

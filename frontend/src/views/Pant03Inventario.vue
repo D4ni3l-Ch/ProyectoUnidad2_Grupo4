@@ -160,6 +160,7 @@ async function cargar() {
 
 async function guardarItem() {
   limpiar(err);
+  error.value = "";
   if (!fi.descripcion) err.descripcion = "Campo obligatorio";
   if (!fi.categoria) err.categoria = "Campo obligatorio";
   if (!(fi.cantidad >= 1)) err.cantidad = "Debe ser mayor que 0";
@@ -181,6 +182,7 @@ async function guardarItem() {
 
 async function guardarNovedad() {
   limpiar(errN);
+  error.value = "";
   exito.value = "";
   if (!fn.item) errN.item = "Elija el ítem";
   if (!(Number(fn.monto_perdida) > 0)) errN.monto_perdida = "Debe ser mayor que 0";

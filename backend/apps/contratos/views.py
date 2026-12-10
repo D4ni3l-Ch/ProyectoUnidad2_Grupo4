@@ -7,7 +7,7 @@ from rest_framework.exceptions import APIException, PermissionDenied
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
-from apps.cuentas.permisos import GestionaPropiedades
+from apps.cuentas.permisos import GestionaPropiedades, RegistraMovimientos
 from apps.documentos import servicios as documentos
 from apps.propiedades.models import Modalidad, Propiedad
 from apps.propiedades.views import Conflicto, visibles_para
@@ -157,3 +157,43 @@ def vigencias(request):
             d = ContratoSerializer(c).data
             datos[c.propiedad_id] = {k: d[k] for k in ("id", "codigo", "tipo", "estado", "fecha_fin", "dias_para_vencer")}
     return Response(datos)
+
+
+@api_view(["POST"])
+@permission_classes([RegistraMovimientos])
+@parser_classes([MultiPartParser, FormParser])
+def devolucion(request, garantia_id):
+    """API-03 POST /api/garantias/<id>/devolucion/ (RF-23, CR-01): fecha, monto, motivo y comprobante.
+
+    No es un movimiento: la devolución no suma ni resta a la utilidad neta (RN-09, RN-10).
+    """
+    from apps.finanzas.serializers import DevolucionSerializer
+    from apps.finanzas.views import COMPROBANTES, propiedad_permitida as permitida_finanzas
+
+    g = get_object_or_404(DepositoGarantia.objects.select_related("contrato__contrato"), pk=garantia_id)
+    permitida_finanzas(request.user, g.contrato.contrato.propiedad_id)
+    if g.fecha_devolucion:
+        raise Conflicto(f"La garantía ya se devolvió el {g.fecha_devolucion:%d/%m/%Y}.")
+    s = DevolucionSerializer(data=request.data)
+    s.is_valid(raise_exception=True)
+    a = s.validated_data
+    errores = {}
+    if a["monto_devuelto"] > g.monto:
+        errores["monto_devuelto"] = [f"No puede superar el depósito de {g.monto}."]
+    elif a["monto_devuelto"] < g.monto and not (a.get("motivo_diferencia") or "").strip():
+        errores["motivo_diferencia"] = ["Explique por qué se devuelve menos que el depósito."]
+    if a["fecha_devolucion"] < g.fecha_recepcion:
+        errores["fecha_devolucion"] = ["No puede ser anterior a la recepción de la garantía."]
+    if not a.get("comprobante"):
+        errores["comprobante"] = ["Adjunte el comprobante de la devolución (PDF, JPG o PNG)."]
+    if errores:
+        return Response(errores, status=400)
+    ext = documentos.validar(a["comprobante"], COMPROBANTES, "comprobante")
+    g.fecha_devolucion = a["fecha_devolucion"]
+    g.monto_devuelto = a["monto_devuelto"]
+    g.motivo_diferencia = (a.get("motivo_diferencia") or "").strip() or None
+    g.comprobante_devolucion = documentos.guardar(a["comprobante"], "comprobantes", ext)
+    g.save()
+    return Response({"id": g.id, "monto": str(g.monto), "monto_devuelto": str(g.monto_devuelto),
+                     "retenido": str(g.monto - g.monto_devuelto), "fecha_devolucion": g.fecha_devolucion,
+                     "motivo_diferencia": g.motivo_diferencia})

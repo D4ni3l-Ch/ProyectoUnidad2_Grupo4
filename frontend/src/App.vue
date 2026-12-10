@@ -12,7 +12,7 @@
           <RouterLink to="/inventario">Inventario</RouterLink>
         </template>
         <div class="grp">Finanzas</div>
-        <a class="pend">Movimientos · RF-11</a>
+        <RouterLink to="/movimientos">Libro de movimientos</RouterLink>
         <template v-if="rol === 'administrador'">
           <div class="grp">Administración</div>
           <RouterLink to="/usuarios">Usuarios y propietarios</RouterLink>

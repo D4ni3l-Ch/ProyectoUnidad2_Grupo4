@@ -139,13 +139,16 @@ class ContratoRentaTemporal(models.Model):
 
 class DepositoGarantia(models.Model):
     """CR-01: la garantía es un depósito, no un ingreso; solo existe en renta fija.
-    La devolución (RF-23) se registra en la rama de RF-11 a RF-13 y RF-23."""
+    RF-23: la devolución registra fecha, monto, motivo de la diferencia y comprobante; no toca la utilidad.
+    motivo_diferencia y comprobante_devolucion no están en db/schema.sql (pendiente para DADS v0.5)."""
 
     contrato = models.OneToOneField(ContratoRentaFija, on_delete=models.PROTECT, related_name="garantia")
     monto = models.DecimalField(max_digits=12, decimal_places=2)
     fecha_recepcion = models.DateField()
     fecha_devolucion = models.DateField(null=True, blank=True)
     monto_devuelto = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    motivo_diferencia = models.TextField(null=True, blank=True)
+    comprobante_devolucion = models.CharField(max_length=255, null=True, blank=True)
 
     class Meta:
         db_table = "deposito_garantia"
@@ -157,4 +160,9 @@ class DepositoGarantia(models.Model):
             models.CheckConstraint(condition=Q(monto_devuelto__isnull=True)
                                    | (Q(monto_devuelto__gte=0) & Q(monto_devuelto__lte=F("monto"))),
                                    name="garantia_devuelto_valido"),
+            # RF-23: la devolución lleva comprobante, y si es parcial, el motivo de la diferencia.
+            models.CheckConstraint(condition=Q(fecha_devolucion__isnull=True) | Q(comprobante_devolucion__isnull=False),
+                                   name="garantia_devolucion_con_comprobante"),
+            models.CheckConstraint(condition=Q(monto_devuelto__isnull=True) | Q(monto_devuelto=F("monto"))
+                                   | Q(motivo_diferencia__isnull=False), name="garantia_diferencia_con_motivo"),
         ]

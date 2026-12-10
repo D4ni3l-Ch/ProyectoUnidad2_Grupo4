@@ -16,12 +16,13 @@ const routes = [
     meta: { roles: ["administrador", "propietario"], titulo: "Editar propiedad", pant: "PANT-09" } },
   { path: "/inventario", component: () => import("../views/Pant03Inventario.vue"),
     meta: { roles: ["administrador", "propietario"], titulo: "Inventario valorado y novedades", pant: "PANT-03" } },
+  { path: "/movimientos", component: () => import("../views/Pant04Movimientos.vue"),
+    meta: { roles: ["administrador", "propietario", "contador"], titulo: "Libro de movimientos", pant: "PANT-04" } },
   { path: "/avisos", component: () => import("../views/Pant07Avisos.vue"),
     meta: { roles: ["propietario"], titulo: "Cola de avisos", pant: "PANT-07" } },
   { path: "/usuarios", component: () => import("../views/Pant10Usuarios.vue"),
     meta: { roles: ["administrador"], titulo: "Usuarios y propietarios", pant: "PANT-10" } },
-  { path: "/inicio", component: () => import("../views/InicioContador.vue"),
-    meta: { roles: ["contador"], titulo: "Inicio" } },
+  { path: "/inicio", redirect: "/movimientos" },
   { path: "/:pathMatch(.*)*", redirect: "/" },   // rutas desconocidas
 
 ];
