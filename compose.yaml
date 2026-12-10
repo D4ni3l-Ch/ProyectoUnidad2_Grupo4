@@ -1,0 +1,52 @@
+# Sistema Web de Gestión Inmobiliaria · Grupo 4
+# Tres contenedores según DADS v0.4 §4 y DD-01. Uso: copiar .env.example a .env y
+# ejecutar `docker compose up --build`. La aplicación queda en http://localhost:8080
+name: inmobiliaria
+
+services:
+  db:
+    image: postgres:17
+    env_file: .env
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=20"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    mem_limit: 256m
+    restart: unless-stopped
+    networks: [inmobiliaria_net]
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      DB_HOST: db
+      MEDIA_ROOT: /app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - media:/app/media
+    mem_limit: 320m
+    restart: unless-stopped
+    networks: [inmobiliaria_net]
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"   # solo local; Apache2 publica con HTTPS (CR-04)
+    depends_on:
+      - backend
+    mem_limit: 64m
+    restart: unless-stopped
+    networks: [inmobiliaria_net]
+
+networks:
+  inmobiliaria_net:
+
+volumes:
+  pgdata:
+  media:

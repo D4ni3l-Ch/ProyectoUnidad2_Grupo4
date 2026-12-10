@@ -1,0 +1,5 @@
+# Backend · DADS v0.4 §4 (Django 5 + DRF + Gunicorn, PostgreSQL 17)
+Django==5.2.20
+djangorestframework==3.18.3
+gunicorn==27.0.1
+psycopg[binary]==3.3.10
