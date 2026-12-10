@@ -1,7 +1,7 @@
 # ProyectoUnidad2_Grupo4
 ## Sistema Web de Gestión Inmobiliaria
 
-**Estado:** Diseño aprobado; inicia el Incremento 1 | **Documentos vigentes:** SRS v2.1 · DAS v0.3 · DADS v0.4  
+**Estado:** Incremento 1 en desarrollo | **Documentos vigentes:** SRS v2.1 · DAS v0.3 · DADS v0.4  
 **Modelo de desarrollo:** Incremental Evolutivo  
 **Normativa aplicada:** ISO/IEC/IEEE 12207:2026 | ISO/IEC/IEEE 29148:2018 | ISO/IEC/IEEE 15289:2019
 
@@ -81,6 +81,28 @@ El sistema opera como un **entorno cerrado de uso interno** (sin portal público
 
 ---
 
+## Cómo levantar el sistema en local
+
+Requisitos: Docker Desktop con WSL 2 (Windows) o Docker Engine (Linux).
+
+```bash
+copy .env.example .env          # en Linux: cp .env.example .env  (y cambiar las claves)
+docker compose up --build       # primera vez; luego basta con docker compose up
+```
+
+Abrir http://localhost:8080. La página de inicio muestra si frontend, backend y base de datos responden.
+
+| Tarea | Comando |
+| :--- | :--- |
+| Pruebas del backend | `docker compose exec backend python manage.py test` |
+| Pruebas de un requisito | `docker compose exec backend python manage.py test -k rf01` |
+| Memoria por contenedor | `docker stats --no-stream` |
+| Detener | `docker compose down` (los datos quedan en los volúmenes) |
+
+La trazabilidad requisito → código → prueba está en [`Docs/trazabilidad.md`](Docs/trazabilidad.md).
+
+---
+
 ## Estructura del Repositorio
 
 ```text
@@ -101,7 +123,18 @@ ProyectoUnidad2_Grupo4/
 │   │   ├── Grupo4_DADS.pdf             # Documento de Arquitectura y Diseño del Sistema
 │   │   ├── diagramas/                  # DCOMP-01, DD-01, DS-01, MER-01 y MLD-01 (.drawio y .png)
 │   │   └── ui/                         # prototipo.html navegable y capturas PANT-01 a PANT-11
+│   ├── trazabilidad.md                 # RF → diseño → código → prueba
 │   └── Cronograma_Gestion_Inmobiliaria_Equipo4.xlsx
+├── backend/                            # COMP-01 a COMP-10: Django + DRF (una app por componente)
+│   ├── apps/                           # cuentas, propiedades, contratos, inventario, finanzas, ...
+│   ├── config/                         # settings, urls, wsgi
+│   └── Dockerfile
+├── frontend/                           # COMP-11 y COMP-12: Vue 3 + Vite servido por Nginx
+│   ├── src/
+│   ├── nginx.conf
+│   └── Dockerfile
+├── compose.yaml                        # frontend, backend y db (DADS §4)
+├── .env.example                        # variables de entorno sin claves reales
 ├── db/
 │   ├── schema.sql                      # Esquema de PostgreSQL 17 (MER-01 y MLD-01)
 │   └── pruebas_schema.sql              # Pruebas de restricciones del esquema
