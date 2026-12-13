@@ -1,0 +1,219 @@
+Evidencia CV-03 a CV-07 y CV-09 · RV Grupo 4 · commit 3ac6a7519fc0321a9a665bacaafb590da7efa3b9 (main)
+Comando: python manage.py test -v 2 · Python 3.13, Django 5.2.20, PostgreSQL 16.15 · 13/12/2026
+
+Found 105 test(s).
+Creating test database for alias 'default' ('test_inmobiliaria')...
+Operations to perform:
+  Synchronize unmigrated apps: rest_framework
+  Apply all migrations: auth, contenttypes, contratos, cuentas, finanzas, inventario, notificaciones, propiedades, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying cuentas.0001_initial... OK
+  Applying propiedades.0001_initial... OK
+  Applying contratos.0001_initial... OK
+  Applying contratos.0002_especializacion_total... OK
+  Applying contratos.0003_devolucion_garantia... OK
+  Applying cuentas.0002_usuario_bloqueado_hasta_usuario_intentos_fallidos... OK
+  Applying finanzas.0001_initial... OK
+  Applying finanzas.0002_especializacion_total... OK
+  Applying inventario.0001_initial... OK
+  Applying inventario.0002_vista_valor_equipamiento... OK
+  Applying notificaciones.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_rf06_aviso_7_dias_antes_a_cada_propietario (apps.contratos.tests.AvisosTests.test_rf06_aviso_7_dias_antes_a_cada_propietario) ... procesar_avisos 2026-12-13: 0 contratos vencidos, 2 avisos nuevos
+ok
+test_rf06_aviso_desaparece_al_renovar (apps.contratos.tests.AvisosTests.test_rf06_aviso_desaparece_al_renovar) ... procesar_avisos 2026-12-13: 0 contratos vencidos, 2 avisos nuevos
+ok
+test_rf06_contrato_renovado_o_terminado_no_avisa (apps.contratos.tests.AvisosTests.test_rf06_contrato_renovado_o_terminado_no_avisa) ... procesar_avisos 2026-12-13: 0 contratos vencidos, 0 avisos nuevos
+ok
+test_rf06_marca_vencidos (apps.contratos.tests.AvisosTests.test_rf06_marca_vencidos) ... procesar_avisos 2026-12-17: 1 contratos vencidos, 2 avisos nuevos
+ok
+test_rf06_marcar_aviso_como_leido (apps.contratos.tests.AvisosTests.test_rf06_marcar_aviso_como_leido) ... procesar_avisos 2026-12-13: 0 contratos vencidos, 2 avisos nuevos
+ok
+test_rf06_no_avisa_antes_de_tiempo (apps.contratos.tests.AvisosTests.test_rf06_no_avisa_antes_de_tiempo) ... procesar_avisos 2026-12-13: 0 contratos vencidos, 0 avisos nuevos
+ok
+test_rf06_no_duplica_y_recupera_ejecuciones_perdidas (apps.contratos.tests.AvisosTests.test_rf06_no_duplica_y_recupera_ejecuciones_perdidas) ... procesar_avisos 2026-12-13: 0 contratos vencidos, 2 avisos nuevos
+procesar_avisos 2026-12-13: 0 contratos vencidos, 0 avisos nuevos
+ok
+test_rf03_contrato_vigente_bloquea_cambio_de_modalidad (apps.contratos.tests.ContratosTests.test_rf03_contrato_vigente_bloquea_cambio_de_modalidad) ... Conflict: /api/propiedades/22/
+ok
+test_rf03_tras_registrar_la_conclusion_se_permite_el_cambio (apps.contratos.tests.ContratosTests.test_rf03_tras_registrar_la_conclusion_se_permite_el_cambio) ... ok
+test_rf04_administracion_con_porcentaje_o_monto_fijo (apps.contratos.tests.ContratosTests.test_rf04_administracion_con_porcentaje_o_monto_fijo) ... ok
+test_rf04_arrendamiento_con_inquilino_canon_y_garantia (apps.contratos.tests.ContratosTests.test_rf04_arrendamiento_con_inquilino_canon_y_garantia) ... ok
+test_rf04_contrato_solapado_se_rechaza_con_409 (apps.contratos.tests.ContratosTests.test_rf04_contrato_solapado_se_rechaza_con_409) ... Conflict: /api/propiedades/34/contratos/
+ok
+test_rf04_faltan_datos_del_tipo_da_422 (apps.contratos.tests.ContratosTests.test_rf04_faltan_datos_del_tipo_da_422) ... Unprocessable Content: /api/propiedades/37/contratos/
+ok
+test_rf04_fechas_invalidas (apps.contratos.tests.ContratosTests.test_rf04_fechas_invalidas) ... Bad Request: /api/propiedades/40/contratos/
+ok
+test_rf04_garantia_solo_en_renta_fija (apps.contratos.tests.ContratosTests.test_rf04_garantia_solo_en_renta_fija) ... ok
+test_rf04_la_base_impide_el_solape_aunque_falle_la_api (apps.contratos.tests.ContratosTests.test_rf04_la_base_impide_el_solape_aunque_falle_la_api) ... ok
+test_rf04_porcentaje_fuera_de_20_25_30_se_rechaza (apps.contratos.tests.ContratosTests.test_rf04_porcentaje_fuera_de_20_25_30_se_rechaza) ... Bad Request: /api/propiedades/50/contratos/
+ok
+test_rf04_tipo_debe_coincidir_con_la_modalidad (apps.contratos.tests.ContratosTests.test_rf04_tipo_debe_coincidir_con_la_modalidad) ... Unprocessable Content: /api/propiedades/53/contratos/
+ok
+test_rf05_dueno_abre_y_descarga_el_pdf (apps.contratos.tests.ContratosTests.test_rf05_dueno_abre_y_descarga_el_pdf) ... ok
+test_rf05_otro_usuario_recibe_404_y_no_403 (apps.contratos.tests.ContratosTests.test_rf05_otro_usuario_recibe_404_y_no_403) ... Not Found: /api/documentos/594d2891-5fb8-432b-9bc1-08f9dde81bd9/
+Not Found: /api/documentos/594d2891-5fb8-432b-9bc1-08f9dde81bd9/
+ok
+test_rf06_estados_vigente_vencido_y_terminado (apps.contratos.tests.ContratosTests.test_rf06_estados_vigente_vencido_y_terminado) ... ok
+test_rf06_vigencia_en_la_lista_de_la_cartera (apps.contratos.tests.ContratosTests.test_rf06_vigencia_en_la_lista_de_la_cartera) ... ok
+test_rf07_renovacion_crea_un_contrato_nuevo_vinculado (apps.contratos.tests.ContratosTests.test_rf07_renovacion_crea_un_contrato_nuevo_vinculado) ... ok
+test_rf07_renovacion_no_puede_empezar_antes_del_fin (apps.contratos.tests.ContratosTests.test_rf07_renovacion_no_puede_empezar_antes_del_fin) ... Conflict: /api/contratos/24/renovacion/
+ok
+test_rf07_un_contrato_se_renueva_una_sola_vez (apps.contratos.tests.ContratosTests.test_rf07_un_contrato_se_renueva_una_sola_vez) ... Conflict: /api/contratos/25/renovacion/
+ok
+test_rn02_contador_no_accede_a_contratos (apps.contratos.tests.ContratosTests.test_rn02_contador_no_accede_a_contratos) ... Forbidden: /api/propiedades/76/contratos/
+ok
+test_rn02_propiedad_ajena_da_403 (apps.contratos.tests.ContratosTests.test_rn02_propiedad_ajena_da_403) ... Forbidden: /api/propiedades/81/contratos/
+Forbidden: /api/propiedades/81/contratos/
+ok
+test_rnf02_el_pdf_queda_fuera_de_la_base_con_nombre_aleatorio (apps.contratos.tests.ContratosTests.test_rnf02_el_pdf_queda_fuera_de_la_base_con_nombre_aleatorio) ... ok
+test_rnf02_exe_renombrado_a_pdf_se_rechaza (apps.contratos.tests.ContratosTests.test_rnf02_exe_renombrado_a_pdf_se_rechaza) ... Bad Request: /api/propiedades/85/contratos/
+ok
+test_rnf02_pdf_de_11_mb_se_rechaza (apps.contratos.tests.ContratosTests.test_rnf02_pdf_de_11_mb_se_rechaza) ... Bad Request: /api/propiedades/88/contratos/
+ok
+test_rf01_api_exige_sesion_por_defecto (apps.cuentas.tests.EstructuraBaseTests.test_rf01_api_exige_sesion_por_defecto) ... ok
+test_rf01_rol_fuera_de_los_tres_se_rechaza_en_la_base (apps.cuentas.tests.EstructuraBaseTests.test_rf01_rol_fuera_de_los_tres_se_rechaza_en_la_base) ... ok
+test_rf01_usuario_guarda_contrasena_con_hash (apps.cuentas.tests.EstructuraBaseTests.test_rf01_usuario_guarda_contrasena_con_hash) ... ok
+test_rnf04_salud_responde_con_api_y_base (apps.cuentas.tests.EstructuraBaseTests.test_rnf04_salud_responde_con_api_y_base) ... ok
+test_rf01_bloqueo_vence_a_los_15_minutos (apps.cuentas.tests.InicioSesionTests.test_rf01_bloqueo_vence_a_los_15_minutos) ... ok
+test_rf01_cinco_fallos_bloquean_15_minutos (apps.cuentas.tests.InicioSesionTests.test_rf01_cinco_fallos_bloquean_15_minutos) ... Bad Request: /api/auth/login/
+Bad Request: /api/auth/login/
+Bad Request: /api/auth/login/
+Bad Request: /api/auth/login/
+Bad Request: /api/auth/login/
+Bad Request: /api/auth/login/
+ok
+test_rf01_login_correcto_devuelve_usuario_y_rol (apps.cuentas.tests.InicioSesionTests.test_rf01_login_correcto_devuelve_usuario_y_rol) ... ok
+test_rf01_login_exige_token_csrf (apps.cuentas.tests.InicioSesionTests.test_rf01_login_exige_token_csrf) ... Forbidden: /api/auth/login/
+ok
+test_rf01_login_fallido_da_mensaje_generico (apps.cuentas.tests.InicioSesionTests.test_rf01_login_fallido_da_mensaje_generico) ... Bad Request: /api/auth/login/
+Bad Request: /api/auth/login/
+ok
+test_rf01_logout_cierra_la_sesion (apps.cuentas.tests.InicioSesionTests.test_rf01_logout_cierra_la_sesion) ... ok
+test_rf01_sesion_dura_30_minutos (apps.cuentas.tests.InicioSesionTests.test_rf01_sesion_dura_30_minutos) ... ok
+test_rf01_usuario_inactivo_no_entra (apps.cuentas.tests.InicioSesionTests.test_rf01_usuario_inactivo_no_entra) ... Bad Request: /api/auth/login/
+ok
+test_rf01_copropietario_sin_cuenta_recibe_usuario (apps.cuentas.tests.UsuariosTests.test_rf01_copropietario_sin_cuenta_recibe_usuario) ... ok
+test_rf01_crear_propietario_con_propiedades_y_clave_temporal (apps.cuentas.tests.UsuariosTests.test_rf01_crear_propietario_con_propiedades_y_clave_temporal) ... ok
+test_rf01_desbloqueo_y_restablecer_contrasena (apps.cuentas.tests.UsuariosTests.test_rf01_desbloqueo_y_restablecer_contrasena) ... ok
+test_rf01_solo_el_administrador_gestiona_usuarios (apps.cuentas.tests.UsuariosTests.test_rf01_solo_el_administrador_gestiona_usuarios) ... Forbidden: /api/usuarios/
+Forbidden: /api/usuarios/
+ok
+test_rf01_usuario_repetido_da_400 (apps.cuentas.tests.UsuariosTests.test_rf01_usuario_repetido_da_400) ... Bad Request: /api/usuarios/
+ok
+test_rn01_no_existe_rol_inquilino (apps.cuentas.tests.UsuariosTests.test_rn01_no_existe_rol_inquilino) ... Bad Request: /api/usuarios/
+ok
+test_rn02_propiedades_solo_para_el_rol_propietario (apps.cuentas.tests.UsuariosTests.test_rn02_propiedades_solo_para_el_rol_propietario) ... Bad Request: /api/usuarios/
+ok
+test_rf23_devolucion_parcial_con_motivo (apps.finanzas.tests.DevolucionGarantiaTests.test_rf23_devolucion_parcial_con_motivo) ... ok
+test_rf23_diferencia_sin_motivo_se_rechaza (apps.finanzas.tests.DevolucionGarantiaTests.test_rf23_diferencia_sin_motivo_se_rechaza) ... Bad Request: /api/garantias/21/devolucion/
+ok
+test_rf23_el_contador_tambien_la_registra (apps.finanzas.tests.DevolucionGarantiaTests.test_rf23_el_contador_tambien_la_registra) ... ok
+test_rf23_exige_comprobante (apps.finanzas.tests.DevolucionGarantiaTests.test_rf23_exige_comprobante) ... Bad Request: /api/garantias/23/devolucion/
+ok
+test_rf23_la_base_exige_motivo_si_hay_diferencia (apps.finanzas.tests.DevolucionGarantiaTests.test_rf23_la_base_exige_motivo_si_hay_diferencia) ... ok
+test_rf23_no_afecta_la_utilidad (apps.finanzas.tests.DevolucionGarantiaTests.test_rf23_no_afecta_la_utilidad) ... ok
+test_rf23_no_puede_superar_el_deposito (apps.finanzas.tests.DevolucionGarantiaTests.test_rf23_no_puede_superar_el_deposito) ... Bad Request: /api/garantias/26/devolucion/
+ok
+test_rf23_solo_una_vez (apps.finanzas.tests.DevolucionGarantiaTests.test_rf23_solo_una_vez) ... Conflict: /api/garantias/27/devolucion/
+ok
+test_rf05_comprobante_lo_abre_el_contador_y_no_un_propietario_ajeno (apps.finanzas.tests.MovimientosTests.test_rf05_comprobante_lo_abre_el_contador_y_no_un_propietario_ajeno) ... Not Found: /api/documentos/bed2658f-f67d-4375-a829-28ed937cca53/
+ok
+test_rf11_canon_de_arrendamiento_por_periodo (apps.finanzas.tests.MovimientosTests.test_rf11_canon_de_arrendamiento_por_periodo) ... ok
+test_rf11_en_renta_temporal_el_ingreso_entra_por_el_informe (apps.finanzas.tests.MovimientosTests.test_rf11_en_renta_temporal_el_ingreso_entra_por_el_informe) ... Unprocessable Content: /api/periodos/4/movimientos/
+ok
+test_rf11_fecha_fuera_del_mes_se_rechaza (apps.finanzas.tests.MovimientosTests.test_rf11_fecha_fuera_del_mes_se_rechaza) ... Bad Request: /api/periodos/5/movimientos/
+ok
+test_rf11_la_garantia_no_suma_a_los_ingresos (apps.finanzas.tests.MovimientosTests.test_rf11_la_garantia_no_suma_a_los_ingresos) ... ok
+test_rf11_no_se_abren_meses_futuros (apps.finanzas.tests.MovimientosTests.test_rf11_no_se_abren_meses_futuros) ... Bad Request: /api/propiedades/137/libro/
+ok
+test_rf12_egreso_por_tipo_con_vencimiento_y_estado (apps.finanzas.tests.MovimientosTests.test_rf12_egreso_por_tipo_con_vencimiento_y_estado) ... ok
+test_rf12_la_base_rechaza_pagado_sin_comprobante (apps.finanzas.tests.MovimientosTests.test_rf12_la_base_rechaza_pagado_sin_comprobante) ... ok
+test_rf12_marcar_pagado_exige_comprobante_de_pago (apps.finanzas.tests.MovimientosTests.test_rf12_marcar_pagado_exige_comprobante_de_pago) ... Bad Request: /api/egresos/9/pago/
+ok
+test_rf12_registrar_ya_pagado_exige_su_comprobante (apps.finanzas.tests.MovimientosTests.test_rf12_registrar_ya_pagado_exige_su_comprobante) ... Bad Request: /api/periodos/10/movimientos/
+ok
+test_rf12_tipo_invalido_y_vencimiento_obligatorio (apps.finanzas.tests.MovimientosTests.test_rf12_tipo_invalido_y_vencimiento_obligatorio) ... Bad Request: /api/periodos/11/movimientos/
+ok
+test_rf13_comprobante_pdf_jpg_o_png (apps.finanzas.tests.MovimientosTests.test_rf13_comprobante_pdf_jpg_o_png) ... Bad Request: /api/periodos/12/movimientos/
+ok
+test_rf13_sin_comprobante_no_se_guarda (apps.finanzas.tests.MovimientosTests.test_rf13_sin_comprobante_no_se_guarda) ... Bad Request: /api/periodos/13/movimientos/
+ok
+test_rn02_contador_registra_en_cualquier_propiedad (apps.finanzas.tests.MovimientosTests.test_rn02_contador_registra_en_cualquier_propiedad) ... ok
+test_rn02_propietario_no_registra_en_propiedad_ajena (apps.finanzas.tests.MovimientosTests.test_rn02_propietario_no_registra_en_propiedad_ajena) ... Forbidden: /api/propiedades/166/libro/
+ok
+test_rn10_utilidad_del_mes_con_decimales_exactos (apps.finanzas.tests.MovimientosTests.test_rn10_utilidad_del_mes_con_decimales_exactos) ... ok
+test_rnf03_mes_cerrado_no_admite_movimientos (apps.finanzas.tests.MovimientosTests.test_rnf03_mes_cerrado_no_admite_movimientos) ... Conflict: /api/periodos/16/movimientos/
+ok
+test_rf08_cantidad_y_precio_mayores_que_cero (apps.inventario.tests.InventarioTests.test_rf08_cantidad_y_precio_mayores_que_cero) ... Bad Request: /api/propiedades/173/inventario/
+ok
+test_rf08_cinco_estados_de_conservacion (apps.inventario.tests.InventarioTests.test_rf08_cinco_estados_de_conservacion) ... Bad Request: /api/propiedades/177/inventario/
+ok
+test_rf08_fecha_de_registro_no_futura (apps.inventario.tests.InventarioTests.test_rf08_fecha_de_registro_no_futura) ... Bad Request: /api/propiedades/181/inventario/
+ok
+test_rf08_mantener_item (apps.inventario.tests.InventarioTests.test_rf08_mantener_item) ... ok
+test_rf08_registrar_item_con_todos_sus_atributos (apps.inventario.tests.InventarioTests.test_rf08_registrar_item_con_todos_sus_atributos) ... ok
+test_rf09_coincide_con_la_vista_de_la_base (apps.inventario.tests.InventarioTests.test_rf09_coincide_con_la_vista_de_la_base) ... ok
+test_rf09_valor_activo_excluye_los_dados_de_baja (apps.inventario.tests.InventarioTests.test_rf09_valor_activo_excluye_los_dados_de_baja) ... ok
+test_rf09_valor_se_recalcula_al_cambiar_el_estado (apps.inventario.tests.InventarioTests.test_rf09_valor_se_recalcula_al_cambiar_el_estado) ... ok
+test_rf09_valores_para_la_cartera (apps.inventario.tests.InventarioTests.test_rf09_valores_para_la_cartera) ... ok
+test_rf10_dano_con_monto_y_responsable_propuesto (apps.inventario.tests.InventarioTests.test_rf10_dano_con_monto_y_responsable_propuesto) ... ok
+test_rf10_en_renta_fija_responde_el_propietario (apps.inventario.tests.InventarioTests.test_rf10_en_renta_fija_responde_el_propietario) ... ok
+test_rf10_monto_y_observacion_obligatorios (apps.inventario.tests.InventarioTests.test_rf10_monto_y_observacion_obligatorios) ... Bad Request: /api/inventario/17/novedades/
+ok
+test_rf10_perdida_da_de_baja_el_item (apps.inventario.tests.InventarioTests.test_rf10_perdida_da_de_baja_el_item) ... Conflict: /api/inventario/18/novedades/
+ok
+test_rn02_contador_no_accede_al_inventario (apps.inventario.tests.InventarioTests.test_rn02_contador_no_accede_al_inventario) ... Forbidden: /api/propiedades/225/inventario/
+ok
+test_rn02_inventario_ajeno_da_403 (apps.inventario.tests.InventarioTests.test_rn02_inventario_ajeno_da_403) ... Forbidden: /api/propiedades/232/inventario/
+Forbidden: /api/inventario/19/
+ok
+test_rn08_aplica_en_renta_fija_y_temporal (apps.inventario.tests.InventarioTests.test_rn08_aplica_en_renta_fija_y_temporal) ... ok
+test_rn08_solo_propiedades_amobladas (apps.inventario.tests.InventarioTests.test_rn08_solo_propiedades_amobladas) ... Conflict: /api/propiedades/239/inventario/
+ok
+test_rf01_sin_sesion_no_hay_acceso (apps.propiedades.tests.PropiedadesTests.test_rf01_sin_sesion_no_hay_acceso) ... Forbidden: /api/propiedades/
+ok
+test_rf02_eliminar_marca_inactiva_sin_borrar (apps.propiedades.tests.PropiedadesTests.test_rf02_eliminar_marca_inactiva_sin_borrar) ... ok
+test_rf02_modificar_ficha (apps.propiedades.tests.PropiedadesTests.test_rf02_modificar_ficha) ... ok
+test_rf02_propietario_que_registra_queda_como_dueno (apps.propiedades.tests.PropiedadesTests.test_rf02_propietario_que_registra_queda_como_dueno) ... ok
+test_rf02_registrar_propiedad_con_todos_los_datos (apps.propiedades.tests.PropiedadesTests.test_rf02_registrar_propiedad_con_todos_los_datos) ... ok
+test_rf02_validaciones_por_campo (apps.propiedades.tests.PropiedadesTests.test_rf02_validaciones_por_campo) ... Bad Request: /api/propiedades/
+ok
+test_rf03_cambio_de_modalidad_exige_fecha (apps.propiedades.tests.PropiedadesTests.test_rf03_cambio_de_modalidad_exige_fecha) ... Bad Request: /api/propiedades/255/
+ok
+test_rf03_cambio_de_modalidad_sin_contrato_queda_en_historial (apps.propiedades.tests.PropiedadesTests.test_rf03_cambio_de_modalidad_sin_contrato_queda_en_historial) ... ok
+test_rf03_contrato_vigente_bloquea_el_cambio_con_409 (apps.propiedades.tests.PropiedadesTests.test_rf03_contrato_vigente_bloquea_el_cambio_con_409) ... Conflict: /api/propiedades/259/
+ok
+test_rn02_administrador_ve_todas (apps.propiedades.tests.PropiedadesTests.test_rn02_administrador_ve_todas) ... ok
+test_rn02_contador_no_accede_a_propiedades (apps.propiedades.tests.PropiedadesTests.test_rn02_contador_no_accede_a_propiedades) ... Forbidden: /api/propiedades/
+ok
+test_rn02_propiedad_ajena_da_403 (apps.propiedades.tests.PropiedadesTests.test_rn02_propiedad_ajena_da_403) ... Forbidden: /api/propiedades/266/
+Forbidden: /api/propiedades/266/
+ok
+test_rn02_propietario_solo_ve_sus_propiedades (apps.propiedades.tests.PropiedadesTests.test_rn02_propietario_solo_ve_sus_propiedades) ... ok
+test_rn03_siguiente_codigo_libre (apps.propiedades.tests.PropiedadesTests.test_rn03_siguiente_codigo_libre) ... ok
+
+----------------------------------------------------------------------
+Ran 105 tests in 75.272s
+
+OK
+Destroying test database for alias 'default' ('test_inmobiliaria')...

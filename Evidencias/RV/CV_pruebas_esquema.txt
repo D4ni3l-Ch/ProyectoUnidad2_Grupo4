@@ -1,0 +1,120 @@
+Evidencia CV-08 · RV Grupo 4 · commit 3ac6a75 (main)
+Comandos: psql -f db/schema.sql; psql -f db/pruebas_schema.sql · PostgreSQL 16.15 · 13/12/2026
+Cada bloque Ex debe terminar en ERROR (11 esperados)
+
+INSERT 0 3
+INSERT 0 2
+BEGIN
+INSERT 0 2
+INSERT 0 3
+COMMIT
+           ?column?            
+-------------------------------
+ E10 propiedad sin propietario
+(1 row)
+
+psql:pruebas_schema.sql:10: ERROR:  La propiedad 3 no tiene propietario (participación (1,N))
+CONTEXT:  PL/pgSQL function fn_exigir_propietario() line 4 at RAISE
+INSERT 0 1
+INSERT 0 1
+BEGIN
+INSERT 0 1
+INSERT 0 1
+COMMIT
+BEGIN
+INSERT 0 1
+INSERT 0 1
+COMMIT
+INSERT 0 1
+           ?column?            
+-------------------------------
+ E1 garantia en renta temporal
+(1 row)
+
+psql:pruebas_schema.sql:23: ERROR:  insert or update on table "deposito_garantia" violates foreign key constraint "deposito_garantia_contrato_id_fkey"
+DETAIL:  Key (contrato_id)=(1) is not present in table "contrato_renta_fija".
+      ?column?      
+--------------------
+ E2 subtipo cruzado
+(1 row)
+
+psql:pruebas_schema.sql:24: ERROR:  insert or update on table "contrato_renta_fija" violates foreign key constraint "contrato_renta_fija_contrato_id_tipo_fkey"
+DETAIL:  Key (contrato_id, tipo)=(1, renta_fija) is not present in table "contrato".
+    ?column?    
+----------------
+ E3 sin subtipo
+(1 row)
+
+psql:pruebas_schema.sql:25: ERROR:  El contrato 3 no tiene datos de renta fija ni de renta temporal
+CONTEXT:  PL/pgSQL function fn_exigir_subtipo() line 6 at RAISE
+INSERT 0 1
+INSERT 0 1
+             ?column?             
+----------------------------------
+ E4 liquidacion con contrato fijo
+(1 row)
+
+psql:pruebas_schema.sql:28: ERROR:  insert or update on table "liquidacion" violates foreign key constraint "liquidacion_contrato_id_fkey"
+DETAIL:  Key (contrato_id)=(2) is not present in table "contrato_renta_temporal".
+INSERT 0 1
+BEGIN
+INSERT 0 1
+INSERT 0 1
+COMMIT
+BEGIN
+INSERT 0 1
+INSERT 0 1
+COMMIT
+BEGIN
+INSERT 0 1
+INSERT 0 1
+COMMIT
+              ?column?              
+------------------------------------
+ E5 ingreso sobre movimiento egreso
+(1 row)
+
+psql:pruebas_schema.sql:36: ERROR:  insert or update on table "ingreso" violates foreign key constraint "ingreso_movimiento_id_naturaleza_fkey"
+DETAIL:  Key (movimiento_id, naturaleza)=(3, ingreso) is not present in table "movimiento".
+         ?column?          
+---------------------------
+ E6 pagado sin comprobante
+(1 row)
+
+psql:pruebas_schema.sql:37: ERROR:  new row for relation "egreso" violates check constraint "egreso_check"
+DETAIL:  Failing row contains (3, egreso, servicio_basico, 2026-12-05, pagado, null, null).
+         ?column?         
+--------------------------
+ E7 cierre con pendientes
+(1 row)
+
+psql:pruebas_schema.sql:38: ERROR:  No se puede cerrar: hay servicios básicos o comisión pendientes de pago
+CONTEXT:  PL/pgSQL function fn_validar_cierre() line 13 at RAISE
+UPDATE 2
+                    ?column?                     
+-------------------------------------------------
+ E11 cierre por un usuario que no es propietario
+(1 row)
+
+psql:pruebas_schema.sql:40: ERROR:  Solo un propietario de la propiedad puede cerrar el mes (RF-19, CR-06)
+CONTEXT:  PL/pgSQL function fn_validar_cierre() line 6 at RAISE
+UPDATE 1
+         ?column?         
+--------------------------
+ E8 borrar en mes cerrado
+(1 row)
+
+psql:pruebas_schema.sql:42: ERROR:  El periodo 1 está cerrado y no admite cambios
+CONTEXT:  PL/pgSQL function fn_bloquear_periodo_cerrado() line 15 at RAISE
+            ?column?             
+---------------------------------
+ E9 editar egreso en mes cerrado
+(1 row)
+
+psql:pruebas_schema.sql:43: ERROR:  El periodo 1 está cerrado y no admite cambios
+CONTEXT:  PL/pgSQL function fn_bloquear_periodo_cerrado() line 15 at RAISE
+ propiedad_id | anio | mes | ingresos_brutos | comision | egresos_operativos | utilidad_neta 
+--------------+------+-----+-----------------+----------+--------------------+---------------
+            1 | 2026 |  11 |         1000.00 |   250.00 |              40.00 |        710.00
+(1 row)
+
